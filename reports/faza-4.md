@@ -40,7 +40,7 @@ MVP pokriva ceo lanac, od snimanja do prijave, i radi na običnom laptopu bez gr
 | Korisnik | Funkcionalnost |
 |---|---|
 | Vozač | Snima vožnju telefonom, uz prikaz GPS signala i udara uživo; posle „Stop“ vožnja se sama šalje. Ako slanje ne uspe, snimak se može sačuvati na telefon. Umesto snimanja može se otpremiti i gotov snimak sa podacima senzora. |
-| Dispečer | Mapa sa obojenim oštećenjima i lista prioriteta; filteri po vrsti, ozbiljnosti, statusu, opštini, potvrdi udarom i „verovatno popravljeno“; detalj oštećenja sa kadrom, podacima i istorijom nalaza; promena statusa (novo → prijavljeno → u popravci → popravljeno / odbačeno); prijava (automatska ili jednim klikom) koja se kopira ili preuzima. |
+| Dispečer | Mapa sa obojenim oštećenjima i lista prioriteta (ili po ozbiljnosti, ili najskorije viđena); ulice sa najviše oštećenja; filteri po vrsti, ozbiljnosti, statusu, opštini, potvrdi udarom i „verovatno popravljeno“; detalj oštećenja sa kadrom, podacima i istorijom nalaza; promena statusa (novo → prijavljeno → u popravci → popravljeno / odbačeno); prijava (automatska ili jednim klikom) koja se kopira ili preuzima. |
 | Svi | Pregled vožnji (ruta, nalazi, broj automatskih prijava) i provera modela na pojedinačnoj fotografiji puta. Aplikacija radi i na telefonu. |
 
 ![Mapa sa listom prioriteta i izabranim oštećenjem](img/mvp-mapa.jpg)

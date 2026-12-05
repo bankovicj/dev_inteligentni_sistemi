@@ -76,6 +76,8 @@ Ako backend radi na drugom računaru, u `frontend/.env.local` upisati `BACKEND_U
 ## Testovi
 
 ```bash
-cd backend && $PY -m pytest -q
-cd frontend && npm run build
+cd backend
+$PY -m pytest -q          # testovi servera i AI logike
+cd ../frontend
+npm run build             # provera tipova i build veb aplikacije
 ```
