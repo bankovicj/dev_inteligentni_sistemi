@@ -190,3 +190,59 @@ def test_trips_interrupted_by_restart_are_marked_failed(session):
     fail_interrupted_trips()
     session.refresh(trip)
     assert trip.status == TripStatus.failed and "ponovo" in trip.error
+
+
+# ---- geocoding and automatic reports ----
+
+def test_new_damages_are_geocoded_and_priority_uses_road_type(client, video, monkeypatch):
+    from app.services import pipeline
+    from app.services.geocoding import Place
+    calls = []
+
+    def fake_reverse(lat, lon):
+        calls.append((lat, lon))
+        return Place("Bulevar Nemanjića", "Medijana", "primary")
+
+    monkeypatch.setattr(pipeline, "reverse", fake_reverse)
+    trip = upload(client, video, telemetry_bytes()).json()
+    damages = client.get("/api/damages").json()
+    assert len(calls) == client.get(f"/api/trips/{trip['id']}").json()["new_damages_count"] == len(damages)
+    for d in damages:
+        assert (d["street"], d["district"], d["road_type"]) == ("Bulevar Nemanjića", "Medijana", "primary")
+        assert d["priority_score"] == pytest.approx(d["severity_score"], abs=0.1)  # primary road: weight 1.0
+    second = upload(client, video, telemetry_bytes(seed=4)).json()
+    new_in_second = client.get(f"/api/trips/{second['id']}").json()["new_damages_count"]
+    assert len(calls) == len(damages) + new_in_second  # damages seen again are not looked up again
+
+
+def test_without_geocoder_street_is_unknown_and_priority_lower(client, video):
+    upload(client, video, telemetry_bytes())
+    for d in client.get("/api/damages").json():
+        assert d["street"] is None and d["road_type"] == "unknown"
+        assert d["priority_score"] == pytest.approx(d["severity_score"] * 0.8, abs=0.1)
+
+
+def test_auto_report_marks_confirmed_severe_damages(client, video, monkeypatch):
+    from app.config import settings
+    monkeypatch.setattr(settings, "auto_report_min_severity", 40.0)  # mock potholes score ~45-60
+    first = upload(client, video, telemetry_bytes()).json()
+    damages = client.get("/api/damages").json()
+    auto = [d for d in damages if d["report_auto"]]
+    assert auto and all(d["status"] == "reported" and d["confirmed"] and d["severity_score"] >= 40 for d in auto)
+    assert all(d["status"] == "new" for d in damages if not d["report_auto"])
+    assert client.get(f"/api/trips/{first['id']}").json()["auto_reported_count"] == len(auto)
+    report = client.get(f"/api/damages/{auto[0]['id']}").json()["report"]
+    assert report["text"].startswith("Predmet: Prijava oštećenja kolovoza – nepoznata ulica, Niš")
+    assert "Prijavu je automatski generisao sistem RupAI" in report["text"]
+    # the same damages seen again are already reported: not reported twice
+    second = upload(client, video, telemetry_bytes(seed=4)).json()
+    assert client.get(f"/api/trips/{second['id']}").json()["auto_reported_count"] == 0
+
+
+def test_auto_report_off(client, video, monkeypatch):
+    from app.config import settings
+    monkeypatch.setattr(settings, "auto_report_enabled", False)
+    monkeypatch.setattr(settings, "auto_report_min_severity", 0.0)
+    trip = upload(client, video, telemetry_bytes()).json()
+    assert client.get(f"/api/trips/{trip['id']}").json()["auto_reported_count"] == 0
+    assert not any(d["report_auto"] for d in client.get("/api/damages").json())

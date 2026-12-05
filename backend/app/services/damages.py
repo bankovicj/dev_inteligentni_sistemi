@@ -9,11 +9,15 @@ from app.models import (
     DamageClass,
     DamageStatus,
     Detection,
+    RoadType,
     SeverityLevel,
     Trip,
     utcnow,
 )
+from app.schemas import media_url
 from app.services.clustering import dominant_class
+from app.services.geocoding import Place
+from app.services.reports import build_report
 from app.services.scoring import priority, severity, severity_level
 
 # Shown on the map by default; fixed and rejected damages are hidden
@@ -88,6 +92,25 @@ def refresh_damage(session: Session, damage: Damage) -> None:
     damage.priority_score = priority(damage.severity_score, damage.road_type.value)
     damage.updated_at = utcnow()
     session.add(damage)
+
+
+def apply_place(damage: Damage, place: Place) -> None:
+    """Street, district and road type from reverse geocoding (priority depends on the road type)."""
+    damage.street, damage.district, damage.road_type = place.street, place.district, RoadType(place.road_type)
+
+
+def make_report(session: Session, damage: Damage, auto: bool) -> Damage:
+    """Generate (or regenerate) the report text; a new damage becomes reported."""
+    now = utcnow()
+    image = image_paths(session, [damage]).get(damage.id)
+    damage.report_text = build_report(damage, media_url(image), now, auto)
+    damage.report_created_at = now
+    damage.report_auto = auto
+    if damage.status == DamageStatus.new:
+        damage.status = DamageStatus.reported
+    damage.updated_at = now
+    session.add(damage)
+    return damage
 
 
 def set_status(session: Session, damage: Damage, status: DamageStatus) -> Damage:

@@ -139,6 +139,13 @@ class DamageReport(BaseModel):
     created_at: UtcDatetime
 
 
+class ReportOut(BaseModel):
+    damage_id: int
+    text: str
+    created_at: UtcDatetime
+    auto: bool
+
+
 class DamageDetail(DamageOut):
     detections: list[DetectionOut]  # sorted by seen_at
     report: DamageReport | None

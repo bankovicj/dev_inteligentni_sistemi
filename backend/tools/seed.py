@@ -23,8 +23,9 @@ from app.config import settings
 from app.db import create_db, engine
 from app.models import Damage, DamageClass, DamageStatus, Detection, RoadType, Trip, TripStatus, utcnow
 from app.services.clustering import haversine_m
-from app.services.damages import refresh_damage
+from app.services.damages import make_report, refresh_damage
 from app.services.frames import draw_detection, save_jpeg
+from app.services.reports import should_auto_report
 
 # (street, district, OSM road type, polyline [(lat, lon), ...])
 STREETS = [
@@ -129,7 +130,7 @@ def seed(count: int, seed_value: int) -> dict:
             session.add(trip)
             trips.append(trip)
         session.flush()
-        per_trip = {t.id: {"detections": 0, "confirmed": 0, "new": 0} for t in trips}
+        per_trip = {t.id: {"detections": 0, "confirmed": 0, "new": 0, "auto": 0} for t in trips}
 
         for _ in range(count):
             street, district, road_type, line = rng.choices(STREETS, weights=lengths)[0]
@@ -168,12 +169,19 @@ def seed(count: int, seed_value: int) -> dict:
                     per_trip[trip.id]["confirmed"] += confirmed
                     stats["detections"] += 1
             refresh_damage(session, damage)
+            # as in a real run: the rule reports severe confirmed damages; "reported" ones got a manual report
+            if should_auto_report(damage):
+                make_report(session, damage, auto=True)
+                per_trip[seen_by[-1].id]["auto"] += 1
+            elif damage.status == DamageStatus.reported:
+                make_report(session, damage, auto=False)
             stats["damages"] += 1
 
         for trip in trips:
             c = per_trip[trip.id]
             trip.detections_count, trip.confirmed_count = c["detections"], c["confirmed"]
             trip.shocks_count, trip.new_damages_count = c["confirmed"], c["new"]
+            trip.auto_reported_count = c["auto"]
         stats["trips"] = len(trips)
         session.commit()
     return stats

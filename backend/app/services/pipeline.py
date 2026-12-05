@@ -1,4 +1,4 @@
-"""Processing of one trip: frames -> detections -> fusion -> clustering -> scoring."""
+"""Processing of one trip: frames -> detections -> fusion -> clustering -> geocoding -> scoring -> reports."""
 
 import json
 import logging
@@ -13,10 +13,12 @@ from app.config import MIN_SPEED_MPS, settings
 from app.db import engine
 from app.models import Damage, DamageClass, DamageStatus, Detection, Trip, TripStatus
 from app.services.clustering import Cluster, assign, damage_group
-from app.services.damages import refresh_damage
+from app.services.damages import apply_place, make_report, refresh_damage
 from app.services.detector import get_detector
 from app.services.frames import draw_detection, fit_width, save_jpeg
 from app.services.fusion import locate_detection
+from app.services.geocoding import reverse
+from app.services.reports import should_auto_report
 from app.services.sensors import detect_shocks, distance_m, interpolate_gps, parse_telemetry
 
 log = logging.getLogger(__name__)
@@ -120,8 +122,18 @@ def _run(session: Session, trip: Trip) -> None:
     finally:
         cap.release()
 
-    for damage_id in touched:
-        refresh_damage(session, session.get(Damage, damage_id))
+    for damage_id in sorted(new_ids):  # only new damages: known ones already have their street
+        damage = session.get(Damage, damage_id)
+        place = reverse(damage.lat, damage.lon)
+        if place is not None:
+            apply_place(damage, place)
+    auto_reported = 0
+    for damage_id in sorted(touched):
+        damage = session.get(Damage, damage_id)
+        refresh_damage(session, damage)
+        if should_auto_report(damage):
+            make_report(session, damage, auto=True)
+            auto_reported += 1
 
     trip.status = TripStatus.done
     trip.progress = 1.0
@@ -132,7 +144,7 @@ def _run(session: Session, trip: Trip) -> None:
     trip.confirmed_count = confirmed
     trip.shocks_count = len(shocks)
     trip.new_damages_count = len(new_ids)
-    trip.auto_reported_count = 0
+    trip.auto_reported_count = auto_reported
     trip.error = None
     session.add(trip)
     session.commit()

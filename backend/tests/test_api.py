@@ -204,3 +204,43 @@ def test_reset_while_server_is_running(client, data_dir):
     seed(count=7, seed_value=2)
     assert len(client.get(all_statuses).json()) == 7
     assert len(client.get("/api/trips").json()) == 3
+
+
+# ---- manual report ----
+
+def test_manual_report_marks_new_damage_reported_and_can_be_regenerated(client):
+    seed(count=40, seed_value=1)
+    damage = client.get("/api/damages?status=new&limit=1").json()[0]
+    r = client.post(f"/api/damages/{damage['id']}/report")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["damage_id"] == damage["id"] and body["auto"] is False and body["created_at"].endswith("Z")
+    assert body["text"].startswith(f"Predmet: Prijava oštećenja kolovoza – {damage['street']}, {damage['district']}")
+    assert body["text"].endswith(".") and "Prijavu je generisao sistem RupAI" in body["text"]
+    detail = client.get(f"/api/damages/{damage['id']}").json()
+    assert detail["status"] == "reported" and detail["report_auto"] is False
+    assert detail["report"]["text"] == body["text"]
+    # in repair: report regenerated, status kept
+    client.patch(f"/api/damages/{damage['id']}", json={"status": "in_repair"})
+    assert client.post(f"/api/damages/{damage['id']}/report").status_code == 200
+    assert client.get(f"/api/damages/{damage['id']}").json()["status"] == "in_repair"
+
+
+def test_no_report_for_fixed_or_rejected_and_404(client):
+    seed(count=10, seed_value=1)
+    damage = client.get("/api/damages?limit=1").json()[0]
+    for status in ("fixed", "rejected"):
+        client.patch(f"/api/damages/{damage['id']}", json={"status": status})
+        r = client.post(f"/api/damages/{damage['id']}/report")
+        assert r.status_code == 409 and "odbačeno" in r.json()["detail"]
+    assert client.post("/api/damages/9999/report").status_code == 404
+
+
+def test_seed_reported_damages_have_report_texts(client):
+    seed(count=40, seed_value=1)
+    reported = client.get("/api/damages?status=reported").json()
+    assert reported
+    for d in reported:
+        assert client.get(f"/api/damages/{d['id']}").json()["report"]["text"].startswith("Predmet:")
+    auto = sum(t["auto_reported_count"] for t in client.get("/api/trips").json())
+    assert auto == sum(d["report_auto"] for d in reported)
