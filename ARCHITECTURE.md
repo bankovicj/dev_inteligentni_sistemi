@@ -3,7 +3,7 @@
 > **Ovo je ugovor između BE i FE.** Ko menja endpoint, polje, enum, format telemetrije ili env promenljivu, prvo menja ovaj fajl, pa onda kod, i upisuje red u [Changelog ugovora](#11-changelog-ugovora).
 > Ako se kod i ovaj dokument razlikuju, to je bag i ispravlja se odmah.
 
-**Verzija ugovora:** `0.3.2` (nacrt; implementirano: `GET /api/health`)
+**Verzija ugovora:** `0.3.3` (nacrt; implementirano: `GET /api/health`)
 
 Oznake statusa za svaki endpoint: 🟡 planirano · 🔵 u izradi · 🟢 implementirano i testirano · ⚪ opciono (ako ostane vremena)
 
@@ -648,9 +648,10 @@ Stranica za telefon u držaču na šoferšajbni. Otvara se preko ngrok HTTPS lin
 - `t = (event.timeStamp ili performance.now() − t0) / 1000`, isti sat kao za video, pa sinhronizacija nije potrebna.
 - `devicemotion`: `accelerationIncludingGravity.{x,y,z}` → `accel[]` (koliko često browser šalje, obično 50–60 Hz).
 - `watchPosition`: `coords.latitude/longitude/speed/accuracy` → `gps[]`. Ako je `speed` `null`, polje se izostavlja i BE ga računa iz pozicija.
+- Neki telefoni javljaju poziciju samo kad se promeni. Zato se na startu upisuje poslednja poznata pozicija sa `t = 0`, a ako tokom snimanja 2 s ne stigne nova, ponavlja se poslednja (bez `speed_mps`). Telefon koji stoji tako ima tačku na ~2 s, a u vožnji (~1 Hz) se ništa ne ubacuje.
 - `started_at = new Date().toISOString()` u trenutku starta; `source: "phone"`.
 
-**Format videa**: `MediaRecorder` na Android Chrome-u obično daje `video/webm`, a na iOS Safari-ju `video/mp4`. BE prima oba. Bira se prvi podržan tip iz `["video/mp4", "video/webm;codecs=vp9", "video/webm"]`, uz `videoBitsPerSecond ≈ 2,5 Mbps` (≈ 20 MB po minutu).
+**Format videa**: `MediaRecorder` na iOS Safari-ju daje `video/mp4` (H.264), a noviji Chrome/Edge takođe prijavljuju podršku za `video/mp4`, ali u njega upisuju **VP9** kodek (provereno u Edge-u: `.mp4`, VP9, 1280×720, promenljiv FPS). Stariji Chrome daje `video/webm`. BE prima sve to, a OpenCV mora da pročita i VP9 u MP4 kontejneru. Bira se prvi podržan tip iz `["video/mp4", "video/webm;codecs=vp9", "video/webm"]`, uz `videoBitsPerSecond ≈ 2,5 Mbps` (≈ 20 MB po minutu).
 
 **PWA**: samo `manifest.webmanifest` (naziv, ikonica, `display: "fullscreen"`, `orientation: "landscape"`), da se stranica može dodati na početni ekran. **Bez service worker-a**, jer offline rad nije potreban.
 
@@ -671,3 +672,4 @@ Stranica za telefon u držaču na šoferšajbni. Otvara se preko ngrok HTTPS lin
 | 2026-12-05 | 0.3.0 | Jovan (+AI) | Snimanje telefonom: FE stranica `/record` (PWA, preko ngrok-a, §10.1); `POST /api/trips` prima i `.webm`, limit 300 MB; `source` je `phone` \| `simulator` (uklonjen `sensor_logger` i `import_sensor_logger.py`); novi alat `export_trip.py`; vreme kadra se čita iz videa (VFR) |
 | 2026-12-05 | 0.3.1 | Jovan (+AI) | FE i BE mogu biti na različitim laptopima: FE env `BACKEND_URL` za Vite proxy (umesto `VITE_API_BASE`); BE se za to pokreće sa `--host 0.0.0.0` (AGENTS.md §4.6). API nepromenjen |
 | 2026-12-05 | 0.3.2 | Nikola (+AI) | `simulate_trip.py` dobio `--speed` (konstantna brzina, vozi se samo početni deo rute), jer je ruta cela ulica, a video kratak. Format telemetrije i API nepromenjeni |
+| 2026-12-05 | 0.3.3 | Jovan (+AI) | §10.1 pojašnjenja posle implementacije `/record`: telefon koji stoji dobija ponovljenu poslednju GPS poziciju (na startu `t = 0`, zatim posle 2 s bez nove); Chromium-ov `video/mp4` sadrži VP9 kodek. Format telemetrije i API nepromenjeni |

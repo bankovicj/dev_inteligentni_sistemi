@@ -17,9 +17,10 @@ export default function App() {
         <Route path="/trips" element={<TripsPage />} />
         <Route path="/trips/:id" element={<TripPage />} />
         <Route path="/detect" element={<DetectPage />} />
-        <Route path="/record" element={<RecordPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
+      {/* Full-screen page for a phone in a car holder, without the top bar. */}
+      <Route path="/record" element={<RecordPage />} />
     </Routes>
   )
 }
