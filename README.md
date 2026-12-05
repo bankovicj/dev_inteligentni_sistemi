@@ -50,7 +50,7 @@ Kamera, GPS i akcelerometar u browser-u rade samo preko HTTPS-a, pa se koristi n
 ```bash
 ngrok http 5173
 ```
-Na telefonu otvoriti `https://<ngrok-link>/record`, pa „Dozvoli pristup“ → „Start“ → „Stop“. Vožnja se sama otprema i obrađuje.
+Na telefonu otvoriti `https://<ngrok-link>/record`, pa „Dozvoli pristup“ → „Start“ → „Stop“ → „Otpremi“. Vožnja se šalje na server, obrađuje i otvara se njena stranica. Ako otpremanje ne uspe, „Sačuvaj na telefon“ čuva video i telemetriju.
 
 Ako backend radi na drugom računaru, u `frontend/.env.local` upisati `BACKEND_URL=http://<ip-adresa>:8000`, a backend pokrenuti sa `--host 0.0.0.0`.
 
