@@ -8,7 +8,7 @@ import FitBounds from '../components/FitBounds'
 import ProgressBar from '../components/ProgressBar'
 import TripStatusBadge from '../components/TripStatusBadge'
 import { POLL_INTERVAL_MS } from '../config'
-import { formatDateTime, formatDistance, formatDuration, formatNumber, formatPercent } from '../format'
+import { formatDateTime, formatDistance, formatDuration, formatNumber, formatPercent, plural } from '../format'
 import { useFetch } from '../hooks/useFetch'
 import { useInterval } from '../hooks/useInterval'
 import { DAMAGE_CLASS_LABEL, DAMAGE_GROUP_COLOR, capitalize } from '../labels'
@@ -64,6 +64,13 @@ export default function TripPage() {
         </div>
       )}
       {t.status === 'failed' && <p className="error">{t.error ?? 'Obrada nije uspela.'}</p>}
+      {t.status === 'done' && t.auto_reported_count > 0 && (
+        <p className="card trip-notice">
+          Sistem je posle ove vožnje automatski prijavio{' '}
+          <strong>{plural(t.auto_reported_count, 'oštećenje', 'oštećenja', 'oštećenja')}</strong> (ozbiljna i
+          potvrđena udarom ili sa više vožnji). Tekst prijave je na detalju oštećenja.
+        </p>
+      )}
 
       <div className="trip-layout">
         <div className="trip-map">

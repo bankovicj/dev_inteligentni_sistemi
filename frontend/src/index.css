@@ -570,6 +570,58 @@ th {
   border-radius: 6px;
 }
 
+.trip-notice {
+  margin: 0 0 12px;
+  border-left: 4px solid var(--color-dark);
+}
+
+.report {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.report-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.report-head h2 {
+  margin: 0;
+}
+
+.report p {
+  margin: 0;
+}
+
+.badge.report-auto {
+  background: var(--color-dark);
+}
+
+.badge.report-manual {
+  background: #52606d;
+}
+
+.report-text {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-bg);
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .small-map {
   height: 240px;
   margin-top: 12px;

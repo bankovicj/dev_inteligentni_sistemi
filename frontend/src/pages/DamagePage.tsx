@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { CircleMarker } from 'react-leaflet'
 import { Link, useParams } from 'react-router'
 import { getDamage, updateDamageStatus } from '../api/client'
-import type { DamageStatus } from '../api/types'
+import type { DamageStatus, ReportOut } from '../api/types'
 import BaseMap from '../components/BaseMap'
 import BBoxImage from '../components/BBoxImage'
+import ReportCard from '../components/ReportCard'
 import SeverityBadge from '../components/SeverityBadge'
 import StatusBadge from '../components/StatusBadge'
 import { formatDate, formatDateTime, formatNumber, formatPercent, plural } from '../format'
@@ -48,6 +49,16 @@ export default function DamagePage() {
     } finally {
       setSaving(false)
     }
+  }
+
+  function onReport(report: ReportOut) {
+    damage.setData({
+      ...d,
+      report: { text: report.text, created_at: report.created_at },
+      report_auto: report.auto,
+      // A manual report moves a new damage to reported; other statuses stay.
+      status: d.status === 'new' ? 'reported' : d.status,
+    })
   }
 
   const facts: [string, string][] = [
@@ -105,6 +116,8 @@ export default function DamagePage() {
           </label>
         </div>
       </div>
+
+      <ReportCard damage={d} onReport={onReport} />
 
       <div className="small-map">
         <BaseMap center={[d.lat, d.lon]} zoom={17}>

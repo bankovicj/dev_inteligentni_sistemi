@@ -193,9 +193,9 @@ Cilj: vožnje snimamo telefonom preko browser-a, sa pravim GPS-om i akcelerometr
 - [ ] Provera pravila na demo vožnjama: koliko oštećenja je auto-prijavljeno, koliko od njih su lažne detekcije → DESCRIPTION.md (čeka konačni model i naše snimke; u mock režimu `dev1` daje 0 auto-prijava jer mock rupe imaju ozbiljnost 52–56)
 
 **FE**
-- [ ] `DamagePage`: prikaz prijave (oznaka „automatski“ / „ručno“), dugme „Generiši prijavu“ ako je nema, „Kopiraj“, „Preuzmi .txt“
-- [ ] Mapa: filter po opštini; prijavljena oštećenja imaju drugačiji izgled markera
-- [ ] `TripPage`: broj auto-prijavljenih oštećenja posle obrade
+- [x] `DamagePage`: prikaz prijave (oznaka „automatski“ / „ručno“), dugme „Generiši prijavu“ ako je nema, „Kopiraj“, „Preuzmi .txt“
+- [x] Mapa: filter po opštini; prijavljena oštećenja imaju drugačiji izgled markera
+- [x] `TripPage`: broj auto-prijavljenih oštećenja posle obrade
 
 **Demo:** ceo scenario sa odbrane (vidi ispod).
 

@@ -9,6 +9,7 @@ import type {
   DetectionOut,
   DetectOut,
   HealthOut,
+  ReportOut,
   StatsOut,
   TripDetail,
   TripOut,
@@ -80,6 +81,11 @@ export function updateDamageStatus(id: number, status: DamageStatus): Promise<Da
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ status }),
   })
+}
+
+/** Generates (or regenerates) the report by the template; a new damage becomes reported. */
+export function createReport(id: number): Promise<ReportOut> {
+  return request(`/api/damages/${id}/report`, { method: 'POST' })
 }
 
 // ---- Trips ----
