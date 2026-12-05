@@ -185,12 +185,12 @@ Cilj: vožnje snimamo telefonom preko browser-a, sa pravim GPS-om i akcelerometr
 ### Sprint 5 – Geokodiranje, prioritet, prijave
 
 **BE**
-- [ ] `services/geocoding.py`: Nominatim reverse (ulica, `city_district`/`suburb` → opština, `highway` → `road_type`), keš, 1 zahtev/s
-- [ ] Prioritet uključuje `road_type`; ponovni proračun posle geokodiranja
-- [ ] `services/reports.py`: `should_auto_report` (pravilo §8.6) + `build_report` (šablon, tabela preporuka) + testovi (prag, potvrda, status ≠ `new`, tačan tekst za poznato oštećenje)
-- [ ] Auto-prijava u pipeline-u (korak 9) + `Trip.auto_reported_count`
-- [ ] `POST /api/damages/{id}/report` (ručna prijava)
-- [ ] Provera pravila na demo vožnjama: koliko oštećenja je auto-prijavljeno, koliko od njih su lažne detekcije → DESCRIPTION.md
+- [x] `services/geocoding.py`: Nominatim reverse (ulica, `city_district`/`suburb` → opština, `highway` → `road_type`), keš, 1 zahtev/s
+- [x] Prioritet uključuje `road_type`; ponovni proračun posle geokodiranja
+- [x] `services/reports.py`: `should_auto_report` (pravilo §8.6) + `build_report` (šablon, tabela preporuka) + testovi (prag, potvrda, status ≠ `new`, tačan tekst za poznato oštećenje)
+- [x] Auto-prijava u pipeline-u (korak 9) + `Trip.auto_reported_count`
+- [x] `POST /api/damages/{id}/report` (ručna prijava)
+- [ ] Provera pravila na demo vožnjama: koliko oštećenja je auto-prijavljeno, koliko od njih su lažne detekcije → DESCRIPTION.md (čeka konačni model i naše snimke; u mock režimu `dev1` daje 0 auto-prijava jer mock rupe imaju ozbiljnost 52–56)
 
 **FE**
 - [ ] `DamagePage`: prikaz prijave (oznaka „automatski“ / „ručno“), dugme „Generiši prijavu“ ako je nema, „Kopiraj“, „Preuzmi .txt“

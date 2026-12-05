@@ -3,7 +3,7 @@
 > **Ovo je ugovor između BE i FE.** Ko menja endpoint, polje, enum, format telemetrije ili env promenljivu, prvo menja ovaj fajl, pa onda kod, i upisuje red u [Changelog ugovora](#11-changelog-ugovora).
 > Ako se kod i ovaj dokument razlikuju, to je bag i ispravlja se odmah.
 
-**Verzija ugovora:** `0.3.6` (nacrt; implementirano: health, stats, oštećenja bez `/report`, vožnje, detekcija na slici)
+**Verzija ugovora:** `0.3.7` (nacrt; implementirano: health, stats, oštećenja i prijave, vožnje, detekcija na slici)
 
 Oznake statusa za svaki endpoint: 🟡 planirano · 🔵 u izradi · 🟢 implementirano i testirano · ⚪ opciono (ako ostane vremena)
 
@@ -96,7 +96,7 @@ Koraci u `services/pipeline.py::process_trip` (svaki korak je čista funkcija iz
    - traži se udar u prozoru `[t, t + SHOCK_WINDOW_S]` najbliži `t_hit`. Ako postoji, detekcija je `confirmed = true`, lokacija je GPS u trenutku udara, a `shock_ms2` je jačina udara;
    - ako udara nema, lokacija je GPS interpoliran u `t_hit`, a `confirmed = false` (vozač je možda zaobišao rupu, a pukotine često ne daju udar).
 6. **Klasterovanje** (`clustering.assign`): za svaku lociranu detekciju traži se najbliže postojeće `Damage` iste grupe (`pothole` ili `crack`) na rastojanju ≤ `CLUSTER_RADIUS_M` (haversine). Ako ga ima, detekcija se pripaja i centroid se ažurira kao težinska sredina (težina = `confidence`). Ako ga nema, pravi se novo `Damage`. Oštećenja u statusu `fixed` se ne uzimaju u obzir (oštećenje na istom mestu je novo), a `rejected` se uzimaju (da se ista lažna detekcija ne bi ponovo pojavila kao novo oštećenje).
-7. **Geokodiranje** (`geocoding.reverse`): samo za **nova** oštećenja (ulica, opština, tip puta; tip puta treba za prioritet). Keš po koordinatama zaokruženim na 4 decimale (~10 m). Nominatim dozvoljava najviše 1 zahtev u sekundi.
+7. **Geokodiranje** (`geocoding.reverse`): samo za **nova** oštećenja (ulica, opština, tip puta; tip puta treba za prioritet). Keš po koordinatama zaokruženim na 4 decimale (~10 m). Nominatim dozvoljava najviše 1 zahtev u sekundi. Zahtev: `format=jsonv2`, `zoom=17`, `accept-language=sr-Latn`. Ulica je `address.road`; opština je `address.city_district` ili `address.suburb` bez prefiksa „Gradska opština “ (npr. „Medijana“); `road_type` iz `type` kad je `category = highway` (`motorway`/`trunk`/`primary` → `primary`, `*_link` kao put koji povezuje, `living_street`/`unclassified` → `residential`, ostali putevi → `other`, van puta → `unknown`). Ako Nominatim ne odgovori, polja ostaju prazna (`road_type = unknown`) i vožnja se normalno završava. Delovi puta bez imena u OSM-u (npr. raskrsnice) daju `street = null`.
 8. **Bodovanje** (`scoring.severity`, `scoring.priority`): ponovo se računa za svako dodirnuto `Damage`, po formulama iz [§8](#8-ai-logika-i-parametri).
 9. **Automatska prijava** (`reports.should_auto_report`, `reports.build_report`): za svako dodirnuto `Damage` u statusu `new` koje ispunjava uslove iz [§8.6](#86-prijave-nadležnima) pravi se tekst prijave, status prelazi u `reported`, a `report_auto = true`.
 10. **Isečak kadra**: kadar sa nacrtanim bbox-om čuva se kao `data/frames/{detection_id}.jpg`. `Damage.best_detection_id` pokazuje na detekciju sa najvećim `confidence × area_ratio`.
@@ -436,7 +436,7 @@ Ako server bude ponovo pokrenut dok je vožnja u obradi, pri startu ona dobija `
 | 🟢 | GET | `/api/damages` | Lista sa filterima, sortirana po prioritetu |
 | 🟢 | GET | `/api/damages/{id}` | Detalj sa detekcijama i prijavom |
 | 🟢 | PATCH | `/api/damages/{id}` | Promena statusa |
-| 🟡 | POST | `/api/damages/{id}/report` | Ručno generisanje prijave (šablon) |
+| 🟢 | POST | `/api/damages/{id}/report` | Ručno generisanje prijave (šablon) |
 
 **GET `/api/damages`**: query parametri (svi opcioni):
 
@@ -467,7 +467,7 @@ Ako server bude ponovo pokrenut dok je vožnja u obradi, pri startu ona dobija `
 ```json
 { "damage_id": 12, "text": "Predmet: Prijava oštećenja kolovoza – Bulevar Nemanjića …", "created_at": "…", "auto": false }
 ```
-Za dispečera koji želi prijavu i za oštećenje koje nije prešlo prag za automatsku. Tekst se pravi po šablonu iz §8.6 i čuva u `Damage.report_text`, uz `report_auto = false`. Ako je status bio `new`, prelazi u `reported`. Ponovni poziv regeneriše tekst sa svežim podacima. `409` ako je status `fixed` ili `rejected`.
+Za dispečera koji želi prijavu i za oštećenje koje nije prešlo prag za automatsku. Tekst se pravi po šablonu iz §8.6 i čuva u `Damage.report_text`, uz `report_auto = false`. Ako je status bio `new`, prelazi u `reported`. Ponovni poziv regeneriše tekst sa svežim podacima (status `reported`/`in_repair` se ne menja). `409` ako je status `fixed` ili `rejected` (`detail`: „Za popravljeno ili odbačeno oštećenje se ne pravi prijava“).
 
 ### 7.3 Ostalo
 
@@ -595,6 +595,8 @@ Preporuka: {recommendation[damage_class][severity_level]}
 Prijavu je {"automatski generisao" if auto else "generisao"} sistem RupAI {report_created_at:%d.%m.%Y. %H:%M}.
 ```
 
+Pojašnjenja: brojevi se slažu po srpskoj množini („1 detekcija u 1 vožnji“, „4 detekcije u 2 vožnje“, „5 detekcija u 5 vožnji“); udar sa jednom decimalom i zarezom („7,9 m/s²“); datumi i vreme po lokalnom vremenu (`Europe/Belgrade`); bez slike „Fotografija: nije dostupna“; `{image_url}` je relativna putanja (`/media/frames/…`).
+
 `recommendation` je mala tabela u `reports.py` (npr. rupa + visoka → „hitna sanacija udarne rupe, privremeno obeležiti mesto“; pukotina + niska → „uvrstiti u plan redovnog održavanja“).
 
 **Slanje:** MVP prijavu ne šalje nikome. Ona se čuva, vidi se na detalju oštećenja i na mapi (status `reported`, oznaka „automatski“), a može se kopirati ili preuzeti kao `.txt`. Slanje mejlom ili integracija sa sistemom grada je dalji rad.
@@ -683,3 +685,4 @@ Stranica za telefon u držaču na šoferšajbni. Otvara se preko ngrok HTTPS lin
 | 2026-12-05 | 0.3.4 | Nikola (+AI) | Precizirano po implementaciji, bez promene polja: `/media` služi samo `frames/`; `400` za nepoznate vrednosti filtera u `GET /api/damages`, `limit` ≤ 5000; značenje `top_streets`; interno polje `Damage.confidence_sum` |
 | 2026-12-05 | 0.3.5 | Nikola (+AI) | Vožnje implementirane; precizirane greške `POST /api/trips` (400 za tip videa, 413 i za telemetriju > 50 MB), poruke za `409`, vožnje prekinute restartom servera prelaze u `failed`, klasterovanje ne pripaja oštećenjima u statusu `fixed`. Polja nepromenjena |
 | 2026-12-05 | 0.3.6 | Nikola (+AI) | `POST /api/detect` implementiran: greške `400`/`413`, ponašanje u `mock` režimu, `bbox` kao u `DetectionOut`. `DETECTOR=yolo` traži `requirements-yolo.txt` i `MODEL_PATH`; bez modela server ne startuje (jasna poruka), umesto da vožnje padaju jedna po jedna. Polja nepromenjena |
+| 2026-12-05 | 0.3.7 | Nikola (+AI) | Geokodiranje, automatska i ručna prijava implementirani; precizirano: kako se iz Nominatim odgovora čitaju ulica, opština i tip puta (§2, korak 7), množina, lokalno vreme i format brojeva u šablonu prijave (§8.6), poruka za `409` na `/report`. Seed pravi prijave za demo oštećenja (pravilo → automatska; status `reported` → ručna). Polja nepromenjena |

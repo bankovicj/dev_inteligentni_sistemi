@@ -70,6 +70,14 @@ SEVERITY_HIGH_MIN = 65.0  # above: high; in between: medium
 # Priority = severity * (0.6 + 0.4 * road weight); road type stands in for traffic volume
 ROAD_WEIGHTS = {"primary": 1.0, "secondary": 0.85, "tertiary": 0.7, "residential": 0.55, "other": 0.5, "unknown": 0.5}
 
+# Reverse geocoding
+NOMINATIM_URL = "https://nominatim.openstreetmap.org/reverse"
+NOMINATIM_MIN_INTERVAL_S = 1.0  # Nominatim usage policy: at most 1 request per second
+GEOCODE_CACHE_DECIMALS = 4  # cache key: coordinates rounded to 4 decimals (~10 m)
+
+# Reports
+REPORT_TIMEZONE = "Europe/Belgrade"  # dates in report texts are local time
+
 # API
 MAX_UPLOAD_MB = 300  # max video size
 MAX_IMAGE_MB = 20  # max image size for single-image detection

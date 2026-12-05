@@ -6,7 +6,7 @@ from sqlmodel import Session
 
 from app.db import get_session
 from app.models import Damage, DamageClass, DamageStatus
-from app.schemas import DamageDetail, DamageOut, DamageReport, DamageStatusUpdate, DetectionOut
+from app.schemas import DamageDetail, DamageOut, DamageReport, DamageStatusUpdate, DetectionOut, ReportOut
 from app.services import damages as svc
 
 router = APIRouter(prefix="/api/damages", tags=["damages"])
@@ -73,3 +73,15 @@ def update_status(damage_id: int, body: DamageStatusUpdate, session: Session = D
     """Change the status; fixed and rejected damages disappear from the default map."""
     damage = svc.set_status(session, _get_or_404(session, damage_id), body.status)
     return DamageOut.of(damage, svc.image_paths(session, [damage]).get(damage.id))
+
+
+@router.post("/{damage_id}/report", response_model=ReportOut)
+def create_report(damage_id: int, session: Session = Depends(get_session)) -> ReportOut:
+    """Generate the report by the template (manually); a new damage becomes reported."""
+    damage = _get_or_404(session, damage_id)
+    if damage.status in (DamageStatus.fixed, DamageStatus.rejected):
+        raise HTTPException(409, "Za popravljeno ili odbačeno oštećenje se ne pravi prijava")
+    svc.make_report(session, damage, auto=False)
+    session.commit()
+    session.refresh(damage)
+    return ReportOut(damage_id=damage.id, text=damage.report_text, created_at=damage.report_created_at, auto=False)

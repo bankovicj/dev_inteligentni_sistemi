@@ -9,7 +9,10 @@ python-multipart~=0.0.34
 numpy~=2.5
 opencv-python-headless~=5.1
 
-# HTTP client for tests (FastAPI TestClient) and tools.smoke
+# Local time in report texts (Windows has no system time zone database)
+tzdata>=2026.1
+
+# HTTP client: Nominatim geocoding, tests (FastAPI TestClient) and tools.smoke
 httpx2~=2.18
 
 # Tests
