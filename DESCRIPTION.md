@@ -282,22 +282,41 @@ _(Nove odluke dodavati kao O15, O16, ...)_
 
 | Eksperiment | Podaci (train/val/test) | Model | Epohe | mAP50 | mAP50-95 | P | R | Napomena |
 |---|---|---|---|---|---|---|---|---|
-| E1 – bazni | 13 340 / 1 598 / 1 681 (§6.2) | yolo11n | 30 | | | | | provera toka |
+| E1 – bazni | 13 340 / 1 598 / 1 681 (§6.2) | yolo11n | 30 | 0,441 | 0,204 | 0,540 | 0,422 | test podela; Colab GPU, 1 h 53 min; val mAP50 je još rastao u poslednjim epohama (0,445 → 0,459 od 25. do 30.) |
 | E2 – konačni | _TBD_ | | | | | | | |
 | E3 – + Niš kadrovi | _TBD_ | | | | | | | opciono |
 
-Po klasi (konačni model):
+Po klasi, na test podeli (P i R pri pragu pouzdanosti koji Ultralytics bira za najbolji F1):
 
-| Klasa | P | R | mAP50 |
-|---|---|---|---|
-| D00 uzdužna | | | |
-| D10 poprečna | | | |
-| D20 mrežasta | | | |
-| D40 rupa | | | |
+| Klasa | E1 P | E1 R | E1 mAP50 | E2 P | E2 R | E2 mAP50 |
+|---|---|---|---|---|---|---|
+| D00 uzdužna | 0,536 | 0,337 | 0,368 | | | |
+| D10 poprečna | 0,498 | 0,322 | 0,346 | | | |
+| D20 mrežasta | 0,604 | 0,603 | 0,627 | | | |
+| D40 rupa | 0,521 | 0,426 | 0,421 | | | |
 
-_(Ovde ubaciti matricu konfuzije, krive učenja i 4–6 primera dobrih i loših detekcija.)_
+E1: [krive učenja](backend/ml/results/e1-baseline/results.png) · [matrica konfuzije](backend/ml/results/e1-baseline/test_confusion_matrix_normalized.png) · [F1 po pragu](backend/ml/results/e1-baseline/test_f1_curve.png) · [brojevi](backend/ml/results/e1-baseline/test_metrics.json)
 
-**Brzina na CPU-u** (laptop, AMD Ryzen 7 PRO 7840HS, bez GPU-a; `yolo11n`, slika 640): ~20 ms po kadru; vožnja `dev1` (56 s videa, 112 kadrova) obrađena za 4 s, pa 2 min snimka traje ~10 s. Mereno sa COCO težinama iste mreže (brzina ne zavisi od težina). Prvi poziv modela traje ~0,9 s, pa se model „zagreje“ pri pokretanju servera.
+**Šta E1 pokazuje:**
+- Klase se retko mešaju međusobno (≤ 6 % u matrici konfuzije). Glavna greška je pozadina: model propusti 16 % uzdužnih, 14 % poprečnih i 9 % rupa, a od lažnih detekcija na pozadini 43 % su „uzdužne pukotine“ (ivice, šavovi, senke u pravcu puta).
+- Mrežaste pukotine (D20) su najlakše (mAP50 0,63), uzdužne i poprečne najteže (~0,35): tanke su i liče na linije na putu.
+- Krive učenja nisu došle do zasićenja (gubitak na validaciji i dalje pada, mAP raste), pa duži trening (E2, 100 epoha) ima smisla.
+
+**Prag pouzdanosti** (sve 1 681 test slike kroz isti adapter kao na serveru, poklapanje okvira IoU ≥ 0,5; [brojevi](backend/ml/results/e1-baseline/threshold_sweep.json)):
+
+| Prag | P ukupno | R ukupno | P rupe | R rupe | Detekcija |
+|---|---|---|---|---|---|
+| 0,25 | 66 % | 36 % | 63 % | 37 % | 1 969 |
+| 0,35 | 75 % | 26 % | 73 % | 27 % | 1 256 |
+| 0,50 | 85 % | 14 % | 84 % | 13 % | 597 |
+
+Najbolji F1 je pri pragu 0,22. Podrazumevani prag je spušten sa 0,35 na 0,25 (§8.4).
+
+**Na `dev1`** (dashcam sa Wikimedia-e, primorski put bez vidljivih oštećenja): pri pragu 0,25 model daje 9 detekcija u 3 „poprečne pukotine“, a sve su **ivica haube vozila na dnu kadra**. To je tipična lažna detekcija: vodoravna tamna ivica preko celog donjeg dela kadra liči na poprečnu pukotinu. Za naše snimke: telefon postaviti tako da hauba ne ulazi u kadar (ili dodati filter za samo dno kadra, ako se pokaže potrebnim).
+
+_(Ovde ubaciti 4–6 primera dobrih i loših detekcija sa naših snimaka.)_
+
+**Brzina** (`yolo11n`, slika 640): na Colab GPU-u 3,9 ms po slici; na CPU-u (laptop, AMD Ryzen 7 PRO 7840HS, bez GPU-a) ~20 ms po kadru (22 ms medijana na test podeli sa E1 modelom); vožnja `dev1` (56 s videa, 112 kadrova) obrađena za 4 s, pa 2 min snimka traje ~10 s. Mereno sa COCO težinama iste mreže (brzina ne zavisi od težina). Prvi poziv modela traje ~0,9 s, pa se model „zagreje“ pri pokretanju servera.
 
 ### 8.2 Test na našim snimcima iz Niša
 
@@ -315,7 +334,7 @@ _(Na demo vožnjama: koliko detekcija je potvrđeno udarom; koliko je nastalo o�
 
 | Datum | Parametar | Staro → novo | Razlog / efekat |
 |---|---|---|---|
-| | | | |
+| 05.12.2026. | `DETECTION_CONF` | 0,35 → 0,25 | Na test podeli (E1) recall raste sa 26 % na 36 % (rupe 27 → 37 %), a precision pada sa 75 % na 66 %; najbolji F1 je pri 0,22. U našem sistemu je recall važniji od čiste precision po kadru: rupa se vidi u više uzastopnih kadrova (dovoljno je da je model uhvati u jednom), a automatska prijava ionako traži potvrdu udarom ili drugom vožnjom. Na `dev1` isti broj oštećenja, ali svako u 3–4 kadra umesto 1–2. Proveriti na našim snimcima |
 
 ### 8.5 Automatska prijava
 _(Na demo vožnjama: koliko oštećenja je prešlo prag i automatski prijavljeno; koliko od njih su stvarna oštećenja, a koliko lažne detekcije; kako se to menja sa `AUTO_REPORT_MIN_SEVERITY` 55/65/75 i sa uslovom potvrde i bez njega. Primer jedne generisane prijave.)_
@@ -417,6 +436,7 @@ _(Ispitanici, scenario, rezultati zadataka, SUS skor, citati iz otvorenih odgovo
 | 05.12.2026. | Jovan (+AI) | Sprint 5, FE: na detalju oštećenja kartica „Prijava nadležnima“ (tekst prijave, oznaka „automatski“ ili „ručno“, „Kopiraj“, „Preuzmi .txt“, „Generiši prijavu“ / „Generiši ponovo“; za popravljena i odbačena dugme ne postoji); na mapi filter po opštini (spisak opština se pravi iz svih oštećenja, jer posebnog endpointa nema) i plavi prsten oko markera prijavljenih oštećenja; na vožnji istaknuta napomena kad je obrada napravila automatske prijave. Provereno nad pravim BE-om (mock, seed): filter „Crveni Krst“ 34 → 5 oštećenja, ručna prijava prebacuje `new` → `reported`, ponovno generisanje automatske daje „ručno“, `409` za odbačeno, sadržaj `.txt` fajla, mobilni prikaz | Kopiranje ide preko Clipboard API-ja, koji radi samo na HTTPS-u (ngrok) i `localhost`-u; preko `http://<IP>` u lokalnoj mreži koristi se rezervni način (označi tekst + `copy`), a ako ni on ne uspe, tekst ostaje označen za ručno kopiranje. Prsten označava samo status „prijavljeno“: „u popravci“ ima sopstvenu boju u listi |
 | 05.12.2026. | Nikola (+AI) | Opciona stavka „verovatno popravljeno“ (O14): brojač promašaja po oštećenju, polja `missed_trips` i `fixed_suggested`, filter u listi, ugovor 0.4.0; seed pravi i takva oštećenja (preklapanje demo vožnji prošireno na 30 % rute). Provera na `dev1`: vožnja je prošla pored demo oštećenja na Bulevaru Nemanjića koje nije videla, pa je ono dobilo drugi promašaj i predlog | Stara lokalna baza nema novu kolonu: server javlja da treba pokrenuti `seed --reset` |
 | 05.12.2026. | Nikola (+AI) | Proba finalnog repoa: `git archive` u prazan folder, pa pokretanje od nule samo po README-u (Linux): 160 testova, seed, server, smoke na `dev1`, FE build. Nađeno i ispravljeno: prazan folder `reports/` je ulazio u arhivu; README je i dalje tvrdio da kod „je u izradi“ i nije objašnjavao režime rada | Na Windows-u ponoviti pred predaju |
+| 05.12.2026. | Nikola (+AI) | Bazni trening E1 završen (Colab, 30 epoha, 1 h 53 min): test mAP50 0,441, mAP50-95 0,204, P 0,540, R 0,422; rupe mAP50 0,421. Model u `backend/weights/best.pt`, rezultati u `backend/ml/results/e1-baseline/`. Analiza praga na celoj test podeli, `DETECTION_CONF` 0,35 → 0,25. Na `dev1` jedine detekcije su hauba vozila (lažne poprečne pukotine). `train.py --resume` i `RESUME` u notebook-u za nastavak prekinutog treninga (provereno na mini-skupu); notebook podešen za E2 | §8.1, §8.4. Krive nisu zasićene, pa je E2 sa 100 epoha opravdan |
 | 05.12.2026. | Jovan (+AI) | Sprint 6, FE uglačavanje. Prvo pregled svih stranica u tri stanja (prazna baza, server ugašen, seed podaci), na računaru i telefonu (390 px), pa ispravke: jedna komponenta za prazna stanja i greške (šta se desilo + šta dalje: „Pokušaj ponovo“, „Poništi filtere“, „Otpremi vožnju“); 404 („Vožnja #7 ne postoji“) se razlikuje od nedostupnog servera; prazna baza na mapi više ne kaže „nema za izabrane filtere“; oznaka servera u zaglavlju se posle pada proverava na 5 s umesto 30 s; na telefonu se filteri mape sklapaju iza dugmeta, pa je lista prioriteta odmah ispod mape; izbor fajlova u formi za vožnju sa srpskim natpisima i veličinom fajla; narandžasta iz logoa kao akcenat (aktivna stavka menija, fokus tastature) i podnaslov „putna oštećenja“ | Provereno u headless Edge-u: „Pokušaj ponovo“ posle podizanja servera učita podatke, otpremanje kroz novu formu radi, nema grešaka u konzoli. Na telefonu (pravi uređaj) još nije probano |
 | 05.12.2026. | Jovan (+AI) | FE za „verovatno popravljeno“ (O14, ugovor 0.4.0): tipovi `missed_trips` i `fixed_suggested`; oznaka „verovatno popravljeno“ u listi, popup-u i na detalju; marker sa isprekidanim zelenim obodom i bledim punjenjem (i u legendi); filter „Samo verovatno popravljena“; na detalju kartica sa brojem vožnji koje su prošle bez detekcije i dugme „Potvrdi: popravljeno“. Provereno nad seed podacima: filter daje 2 oštećenja, potvrda prebacuje #32 u `fixed` i ono nestaje sa podrazumevane mape | Status se menja samo potvrdom dispečera, kako O14 i traži. Nema dugmeta „nije popravljeno“: brojač se sam vraća na 0 kad sledeća vožnja ponovo vidi oštećenje |
 | 05.12.2026. | Jovan (+AI) | Radna verzija izveštaja za fazu 4 (`reports/faza-4.md`): šta MVP radi, arhitektura u jednoj slici (`reports/img/arhitektura.svg`), AI komponente sa stanjem, funkcionalnosti po korisnicima, dva snimka ekrana sa demo podacima, provera sistema, ograničenja i koraci do konačne verzije | Brojevi su uzeti samo iz ovog dokumenta. Tabele rezultata modela (§8.1), naših snimaka (§8.2) i primedbi sa prezentacije (§10) su ostavljene prazne sa oznakom ⚠, jer još nisu izmerene; međuprovera posle 10 epoha je navedena uz napomenu da nije konačni rezultat |

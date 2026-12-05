@@ -23,7 +23,9 @@ class Settings(BaseSettings):
     # Detector
     detector: Literal["mock", "yolo"] = "mock"
     model_path: Path = Path("weights/best.pt")
-    detection_conf: float = 0.35  # detections below this confidence are dropped
+    # Detections below this confidence are dropped. Near the model's best F1 on the test split (0.22):
+    # a damage is seen in several frames and reports need a confirmation, so recall matters more
+    detection_conf: float = 0.25
     sample_fps: float = 2.0  # video frames analysed per second
 
     # Reverse geocoding (street, district, road type)

@@ -3,7 +3,7 @@
 > **Ovo je ugovor između BE i FE.** Ko menja endpoint, polje, enum, format telemetrije ili env promenljivu, prvo menja ovaj fajl, pa onda kod, i upisuje red u [Changelog ugovora](#11-changelog-ugovora).
 > Ako se kod i ovaj dokument razlikuju, to je bag i ispravlja se odmah.
 
-**Verzija ugovora:** `0.4.0` (nacrt; implementirano: health, stats, oštećenja i prijave, vožnje, detekcija na slici)
+**Verzija ugovora:** `0.4.1` (nacrt; implementirano: health, stats, oštećenja i prijave, vožnje, detekcija na slici)
 
 Oznake statusa za svaki endpoint: 🟡 planirano · 🔵 u izradi · 🟢 implementirano i testirano · ⚪ opciono (ako ostane vremena)
 
@@ -526,7 +526,7 @@ Sve konstante su u `app/config.py`. Početne vrednosti se kalibrišu u fazi 4, a
 |---|---|---|
 | `DETECTOR` | `mock` | `mock` \| `yolo` |
 | `MODEL_PATH` | `weights/best.pt` | |
-| `DETECTION_CONF` | `0.35` | min. pouzdanost |
+| `DETECTION_CONF` | `0.25` | min. pouzdanost (blizu najboljeg F1 modela na test podeli, 0,22; zašto ne više: DESCRIPTION.md §8.4) |
 | `IMG_SIZE` | `640` | ulaz modela |
 | `SAMPLE_FPS` | `2` | kadrova po sekundi videa |
 
@@ -629,7 +629,7 @@ Pojašnjenja: brojevi se slažu po srpskoj množini („1 detekcija u 1 vožnji�
 | `CORS_ORIGINS` | `http://localhost:5173` | |
 | `DETECTOR` | `mock` | §8.1 |
 | `MODEL_PATH` | `weights/best.pt` | |
-| `DETECTION_CONF` | `0.35` | |
+| `DETECTION_CONF` | `0.25` | |
 | `SAMPLE_FPS` | `2` | |
 | `GEOCODER` | `none` | `none` \| `nominatim` |
 | `NOMINATIM_USER_AGENT` | `rupai-student-mvp` | Nominatim zahteva identifikaciju aplikacije |
@@ -704,3 +704,4 @@ Stranica za telefon u držaču na šoferšajbni. Otvara se preko ngrok HTTPS lin
 | 2026-12-05 | 0.3.6 | Nikola (+AI) | `POST /api/detect` implementiran: greške `400`/`413`, ponašanje u `mock` režimu, `bbox` kao u `DetectionOut`. `DETECTOR=yolo` traži `requirements-yolo.txt` i `MODEL_PATH`; bez modela server ne startuje (jasna poruka), umesto da vožnje padaju jedna po jedna. Polja nepromenjena |
 | 2026-12-05 | 0.3.7 | Nikola (+AI) | Geokodiranje, automatska i ručna prijava implementirani; precizirano: kako se iz Nominatim odgovora čitaju ulica, opština i tip puta (§2, korak 7), množina, lokalno vreme i format brojeva u šablonu prijave (§8.6), poruka za `409` na `/report`. Seed pravi prijave za demo oštećenja (pravilo → automatska; status `reported` → ručna). Polja nepromenjena |
 | 2026-12-05 | 0.4.0 | Nikola (+AI) | Opciona stavka „detekcija popravljeno“: novo polje `Damage.missed_trips`, u `DamageOut` nova polja `missed_trips` i `fixed_suggested`, filter `fixed_suggested` u `GET /api/damages`, korak 11 u obradi (§2), parametri u §8.5a. Status se ne menja automatski. Stara baza → poruka da se pokrene `seed --reset` |
+| 2026-12-05 | 0.4.1 | Nikola (+AI) | Podrazumevani `DETECTION_CONF` 0,35 → 0,25 posle baznog treninga (E1). U repou je `backend/weights/best.pt` (E1), pa `DETECTOR=yolo` radi odmah; konačni model (E2) ga zamenjuje. API i polja nepromenjeni |

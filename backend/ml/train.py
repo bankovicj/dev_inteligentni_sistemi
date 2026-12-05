@@ -6,6 +6,9 @@ Runs the same on Google Colab, a local GPU machine or (slowly) on CPU:
 
 Outputs go to ml/runs/<name>/ (weights/best.pt, training curves, confusion matrix) and
 ml/runs/<name>/test_metrics.json (mAP50, mAP50-95, precision, recall overall and per class).
+
+If training stops (e.g. a Colab session ends), run the same command with --resume: it continues
+from ml/runs/<name>/weights/last.pt with the same settings, then evaluates as usual.
 """
 
 import argparse
@@ -49,18 +52,27 @@ def main() -> None:
     p.add_argument("--export-to", type=Path, help="copy best.pt here when done (e.g. weights/best.pt)")
     p.add_argument("--amp", action=argparse.BooleanOptionalAction, default=True,
                    help="mixed precision; --no-amp if training fails or loss is NaN (e.g. on some AMD GPUs)")
+    p.add_argument("--resume", action="store_true", help="continue a stopped run <name> from its last.pt")
     args = p.parse_args()
 
     from ultralytics import YOLO
 
     project = args.project.resolve()
-    model = YOLO(args.model)
-    model.train(
-        data=args.data, epochs=args.epochs, imgsz=args.imgsz, batch=args.batch, device=args.device,
-        workers=args.workers, patience=args.patience, project=str(project), name=args.name,
-        exist_ok=True, seed=0, plots=True, amp=args.amp,
-    )
     run_dir = project / args.name
+    if args.resume:
+        last = run_dir / "weights" / "last.pt"
+        if not last.is_file():
+            raise SystemExit(f"Nema {last}: nema prekinutog treninga '{args.name}' za nastavak")
+        model = YOLO(last)
+        trained = model.ckpt["train_args"]  # settings (epochs, batch, ...) come from the checkpoint
+        args.model, args.epochs, args.imgsz = trained["model"], trained["epochs"], trained["imgsz"]
+        model.train(resume=True)
+    else:
+        YOLO(args.model).train(
+            data=args.data, epochs=args.epochs, imgsz=args.imgsz, batch=args.batch, device=args.device,
+            workers=args.workers, patience=args.patience, project=str(project), name=args.name,
+            exist_ok=True, seed=0, plots=True, amp=args.amp,
+        )
     best = YOLO(run_dir / "weights" / "best.pt")
     metrics = test_metrics(best, args.data, args.imgsz, args.device, run_dir)
     metrics.update({"model": args.model, "epochs": args.epochs, "imgsz": args.imgsz})
