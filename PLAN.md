@@ -67,12 +67,13 @@ Plan prati faze iz zadatka predmeta (*Inteligentni sistemi 2026/27 – Projekat,
 - [ ] Poređenje skupova podataka: **RDD2022**, Kaggle/Roboflow pothole skupovi; izbor podskupa za trening. Naši snimci služe samo za test
 - [ ] Snimanje telefonom: browser (PWA) + ngrok vs. nativna aplikacija vs. deploy na server; izbor (DESCRIPTION.md O1, O10)
 - [ ] Obrazloženje zašto je prijava šablonska, a ne LLM (DESCRIPTION.md O6)
-- [ ] Proveriti i upisati licence: RDD2022 (navodi se CC BY-SA 4.0, potvrditi na izvoru), Ultralytics (AGPL-3.0; za akademski projekat u redu), OSM/Nominatim (ODbL + pravila korišćenja: najviše 1 zahtev/s, identifikacija aplikacije)
+- [~] Proveriti i upisati licence: RDD2022 (✔ CC BY-SA 4.0 za slike, potvrđeno na github.com/sekilab/RoadDamageDetector), Ultralytics (AGPL-3.0; za akademski projekat u redu), OSM/Nominatim (ODbL + pravila korišćenja: najviše 1 zahtev/s, identifikacija aplikacije)
 
 ### BE
-- [ ] **[ML]** Preuzimanje RDD2022 i analiza: broj slika i instanci po klasi i zemlji (grafik ide u izveštaj)
-- [ ] **[ML]** `ml/prepare_rdd2022.py`: konverzija XML → YOLO txt, zadržavanje 4 klase (D00, D10, D20, D40), izbor podskupa (predlog: Češka + Norveška + Japan, uz deo Indije zbog rupa), podela train/val/test
-- [ ] **[ML]** Bazni trening `yolo11n` ili `yolov8n` u Colab-u (~30 epoha) da se proveri da tok radi; zabeležiti mAP50 u DESCRIPTION.md
+- [x] **[ML]** Preuzimanje RDD2022 i analiza: broj slika i instanci po klasi i zemlji (grafik ide u izveštaj) → DESCRIPTION.md §6, `backend/ml/rdd2022_stats.png`
+- [x] **[ML]** `ml/prepare_rdd2022.py`: konverzija XML → YOLO txt, zadržavanje 4 klase (D00, D10, D20, D40), izbor podskupa (predlog: Češka + Norveška + Japan, uz deo Indije zbog rupa), podela train/val/test
+- [x] **[ML]** `ml/train.py` (trening + evaluacija na test podeli → `test_metrics.json`) i `ml/train.ipynb` (Colab); tok proveren lokalno na CPU-u na mini-skupu (2 epohe)
+- [ ] **[ML]** Bazni trening `yolo11n` ili `yolov8n` u Colab-u (~30 epoha) da se proveri da tok radi; zabeležiti mAP50 u DESCRIPTION.md (pokreće čovek: `train.ipynb` na Colab GPU-u ili `train.py` na računaru sa grafičkom, vidi `backend/ml/README.md` §3)
 - [x] `tools/simulate_trip.py`: ruta + trajanje → GPS 1 Hz ravnomerno duž rute (sa malim šumom), akcelerometar 50 Hz (gravitacija + šum + udari u `--hits` sekundama). Služi za razvoj pre nego što imamo snimke sa telefona, i kao rezerva
 - [x] `sample_data/routes/<ulica>.json`: bar jedna ruta kroz Niš (tačke sa OSM-a / geojson.io) → `bulevar-nemanjica.json` (1,94 km, OSRM nad OSM)
 - [x] Kratak razvojni video bilo kog puta (može i sa interneta, samo lokalno, ne u git) + simulirana telemetrija → `sample_data/trips/dev1/` za Sprint 2 (video sa Wikimedia Commons, CC BY-SA 4.0; izvor i komande u `sample_data/README.md`)
@@ -242,7 +243,7 @@ Cilj: vožnje snimamo telefonom preko browser-a, sa pravim GPS-om i akcelerometr
 | Rizik | Verovatnoća | Uticaj | Mera |
 |---|---|---|---|
 | Model loše radi na našim ulicama (domen RDD2022 ≠ Niš) | srednja | visok | Podskup sličnih zemalja; dotreniranje sa sopstvenim kadrovima; demo uvek ima i mock režim |
-| Trening traje predugo / nema GPU | srednja | srednji | Colab/Kaggle besplatni GPU; nano model; manji podskup |
+| Trening traje predugo / nema GPU | srednja | srednji | Colab/Kaggle besplatni GPU; nano model; manji podskup (`--max-images`). Ako besplatni GPU ne bude dovoljan za konačni trening na celom podskupu: Nikola ima drugi računar sa grafičkom karticom (`ml/train.py` radi isto kao na Colab-u) |
 | Sinhronizacija videa i telemetrije | srednja | srednji | `video_offset_s`; za demo simulator generiše telemetriju usklađenu sa videom |
 | `/record` ne bude spreman na vreme za snimanje | srednja | srednji | Rezerva: običan video + simulirana telemetrija duž stvarne ulice sa udarima u sekundama sa snimka; lokacije su tada približne, a to se otvoreno navodi na odbrani |
 | Snimanje ne radi na nekom telefonu (iOS dozvole za senzore, format MediaRecorder-a) | srednja | srednji | Rano testiranje na pravom telefonu (Sprint 3); BE prima i webm i mp4; dovoljan je jedan Android telefon koji radi |

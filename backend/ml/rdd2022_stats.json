@@ -1,0 +1,120 @@
+{
+  "China_Drone": {
+    "images": 2401,
+    "images_with_damage": 1919,
+    "instances": {
+      "D00": 1426,
+      "D10": 1263,
+      "D20": 293,
+      "D40": 86
+    },
+    "other_labels": {
+      "Repair": 769,
+      "Block crack": 3
+    },
+    "sizes": [
+      "512x512 (2401)"
+    ]
+  },
+  "China_MotorBike": {
+    "images": 1977,
+    "images_with_damage": 1934,
+    "instances": {
+      "D00": 2678,
+      "D10": 1096,
+      "D20": 641,
+      "D40": 235
+    },
+    "other_labels": {
+      "Repair": 277
+    },
+    "sizes": [
+      "512x512 (1977)"
+    ]
+  },
+  "Czech": {
+    "images": 2829,
+    "images_with_damage": 1072,
+    "instances": {
+      "D00": 988,
+      "D10": 399,
+      "D20": 161,
+      "D40": 197
+    },
+    "other_labels": {},
+    "sizes": [
+      "600x600 (2829)"
+    ]
+  },
+  "India": {
+    "images": 7706,
+    "images_with_damage": 3223,
+    "instances": {
+      "D00": 1555,
+      "D10": 68,
+      "D20": 2021,
+      "D40": 3187
+    },
+    "other_labels": {
+      "D44": 1062,
+      "D01": 179,
+      "D43": 57,
+      "D11": 45,
+      "D50": 28,
+      "D0w0": 1
+    },
+    "sizes": [
+      "720x720 (7706)"
+    ]
+  },
+  "Japan": {
+    "images": 10506,
+    "images_with_damage": 7900,
+    "instances": {
+      "D00": 4049,
+      "D10": 3979,
+      "D20": 6199,
+      "D40": 2243
+    },
+    "other_labels": {
+      "D44": 3995,
+      "D50": 3553,
+      "D43": 736
+    },
+    "sizes": [
+      "600x600 (10187)",
+      "1024x1024 (147)",
+      "540x540 (124)"
+    ]
+  },
+  "Norway": {
+    "images": 8161,
+    "images_with_damage": 2914,
+    "instances": {
+      "D00": 8570,
+      "D10": 1730,
+      "D20": 468,
+      "D40": 461
+    },
+    "other_labels": {},
+    "sizes": [
+      "4040x2035 (4342)",
+      "3643x2041 (2896)",
+      "3650x2044 (923)"
+    ]
+  },
+  "United_States": {
+    "images": 4805,
+    "images_with_damage": 4805,
+    "instances": {
+      "D00": 6750,
+      "D10": 3295,
+      "D20": 834,
+      "D40": 135
+    },
+    "other_labels": {},
+    "sizes": [
+      "640x640 (4805)"
+    ]
+  }
+}

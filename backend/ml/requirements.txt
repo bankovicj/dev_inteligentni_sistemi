@@ -1,0 +1,4 @@
+# Training and evaluation only (Colab / GPU machine); the API server does not need these.
+ultralytics~=8.4
+pillow
+matplotlib
