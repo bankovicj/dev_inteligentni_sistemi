@@ -1,0 +1,311 @@
+# RupAI – opis projekta, odluke i rezultati
+
+> Ovaj dokument je pisan za ljude: za nas, za profesora na odbrani i kao osnova za PDF izveštaj. Ovde stoji **šta** smo uradili, **zašto** baš tako, **šta smo odbacili** i **šta smo izmerili**. Tehnički ugovor (API, tabele, parametri) je u [ARCHITECTURE.md](ARCHITECTURE.md), a plan u [PLAN.md](PLAN.md).
+>
+> Pravilo: posle svake bitne odluke ili eksperimenta dopisuje se odgovarajuća sekcija i red u [Dnevniku rada](#14-dnevnik-rada).
+
+---
+
+## 1. Ukratko
+
+**RupAI – Uočavanje Putnih oštećenja uz AI**
+
+Udarne rupe i pukotine na kolovozu oštećuju vozila i izazivaju nezgode. Nadležne službe za njih saznaju sporo, iz prijava građana i povremenih obilazaka terena. Zato nema ažurne mape stanja ulica, a popravke se ne raspoređuju po ozbiljnosti.
+
+RupAI pretvara telefon u vozilu u senzor. Tokom obične vožnje telefon snima put, beleži GPS poziciju i potrese (akcelerometar). Sistem zatim:
+
+1. **prepoznaje** rupe i pukotine na snimku (računarski vid, YOLO);
+2. **potvrđuje i locira** nalaz pomoću GPS-a i udara koji je osetio akcelerometar (fuzija senzora);
+3. **spaja** nalaze iz više vožnji, tako da se ista rupa broji jednom (klasterovanje);
+4. **boduje** svako oštećenje po ozbiljnosti i prioritetu popravke;
+5. za oštećenja koja su ozbiljna i potvrđena **automatski pravi prijavu** nadležnima, po fiksnom šablonu.
+
+Rezultat je veb mapa Niša sa oštećenjima i listom „šta prvo popraviti“.
+
+Slogan: *„Ti voziš, RupAI prijavljuje.“*
+
+---
+
+## 2. Problem i ciljne grupe korisnika
+
+### 2.1 Problem
+- Oštećenja nastaju brzo, naročito posle zime (voda u pukotinama naizmenično se smrzava i odmrzava), a otkrivaju se sporo.
+- Obilazak terena je skup i povremen. Prijave građana su neujednačene (bez tačne lokacije, bez fotografije, bez procene ozbiljnosti).
+- Bez ažurne slike stanja popravke se ne raspoređuju po ozbiljnosti i prometnosti ulice.
+
+### 2.2 Ciljne grupe
+
+| Grupa | Ko | Šta dobija | Uloga u sistemu |
+|---|---|---|---|
+| **Primarni korisnik** | Služba za održavanje gradskih puteva (javno komunalno preduzeće, gradska uprava) | Ažurnu mapu oštećenja, listu prioriteta, gotove (i automatske) prijave | Koristi veb aplikaciju, menja statuse (prijavljeno → u popravci → popravljeno) |
+| **Izvor podataka** | Vozači koji svakodnevno prelaze grad: taksi, dostava, gradski prevoz, komunalna vozila, volonteri | Manje štete na vozilu na duži rok; osećaj doprinosa | Telefon u držaču snima vožnju preko veb stranice `/record` (bez instalacije aplikacije) |
+| **Sekundarni korisnici** | Građani, biciklisti i vozači trotineta, lokalna samouprava, mediji | Uvid u stanje ulica, transparentnost održavanja | Pregled mape (samo čitanje) |
+
+### 2.3 Korisničke priče
+- Kao **dispečer službe održavanja**, želim listu oštećenja sortiranu po prioritetu, da bih ekipe slao tamo gde je najpotrebnije.
+- Kao **dispečer**, želim da sistem sam napravi prijavu sa lokacijom, fotografijom i ocenom kad je oštećenje ozbiljno i potvrđeno, a za ostala da je dobijem jednim klikom, da ne bih ručno pisao dopis.
+- Kao **dispečer**, želim da označim da je oštećenje popravljeno ili da je detekcija lažna, da mapa ostane tačna.
+- Kao **rukovodilac**, želim da na mapi filtriram oštećenja po opštini i ozbiljnosti, da vidim gde je stanje najgore.
+- Kao **vozač-volonter**, želim da samo vozim, a da se snimak sam obradi i nalazi ucrtaju na mapu.
+- Kao **građanin**, želim da vidim da li je rupa u mojoj ulici već evidentirana.
+
+---
+
+## 3. Funkcionalnosti
+
+### 3.1 Osnovne (bez AI)
+- Otpremanje vožnje (video + telemetrija) i praćenje obrade
+- Mapa oštećenja sa filterima (vrsta, ozbiljnost, status, opština)
+- Lista prioriteta
+- Detalj oštećenja: fotografija, lokacija, istorija detekcija
+- Upravljanje statusom: novo → prijavljeno → u popravci → popravljeno / odbačeno
+- Prijava nadležnima po šablonu (ručno, jednim klikom), kopiranje i preuzimanje kao `.txt`
+- Pregled vožnji (ruta, detekcije duž rute)
+
+### 3.2 AI funkcionalnosti
+
+| # | Funkcionalnost | AI tehnika | Zašto je AI potreban |
+|---|---|---|---|
+| 1 | Prepoznavanje oštećenja na snimku | Detekcija objekata (CNN, YOLO), transfer learning na RDD2022 | Ručni pregled sati snimaka nije izvodljiv |
+| 2 | Potvrda i lociranje nalaza | Fuzija senzora (kamera + GPS + akcelerometar), detekcija pikova u signalu | Kamera sama daje lažne pozitive (senke, fleke, šahtovi, zakrpe); udar je nezavisna potvrda |
+| 3 | Spajanje nalaza iz više vožnji | Prostorno klasterovanje | Bez toga bi jedna rupa postala 20 tačaka na mapi |
+| 4 | Ocena ozbiljnosti, prioriteta i automatska prijava | Višekriterijumsko bodovanje (ekspertska pravila) + pravilo odlučivanja | Rangiranje kombinuje više nesigurnih signala; sistem sam odlučuje šta je dovoljno ozbiljno i pouzdano da se prijavi |
+
+### 3.3 Van opsega MVP-a (svesno)
+Nativna mobilna aplikacija i snimanje u pozadini, detekcija u realnom vremenu na telefonu, nalozi i uloge korisnika, stvarno slanje prijava i integracija sa gradskim sistemima, LLM asistent za pitanja o stanju ulica, merenje dubine rupe, stvarni podaci o saobraćaju. Obrazloženja su u odlukama [O1](#o1-snimanje-telefonom-preko-browser-a-bez-nativne-aplikacije) i [O6](#o6-prijava-po-šablonu-bez-llm-a).
+
+---
+
+## 4. Kako sistem radi: priča jedne vožnje
+
+1. Vozač stavi telefon u držač i na stranici `/record` pritisne „Start“. Telefon snima **video**, a istovremeno beleži **GPS** (otprilike jednom u sekundi) i **akcelerometar** (50–60 puta u sekundi). Posle „Stop“ sve se automatski šalje na server. (Rezerva: običan video + simulirana telemetrija.)
+2. Server iz videa uzima **2 kadra u sekundi** (kad vozilo stoji, preskače ih) i svaki šalje **YOLO modelu**. Model vraća okvire sa oznakom „rupa“ ili „pukotina“ i pouzdanošću.
+3. Za svaki okvir se pita: **kada će auto preći preko ovoga?** Kamera vidi rupu nekoliko metara ispred, pa se očekuje udar sekundu-dve kasnije. Ako akcelerometar zaista pokaže udar u tom prozoru, nalaz je **potvrđen**, a lokacija je tačka na kojoj se udar desio. Ako udara nema, nalaz ostaje nepotvrđen: vozač je možda zaobišao rupu ili je u pitanju pukotina, koja ne trese.
+4. Lociran nalaz se upoređuje sa poznatim oštećenjima. Ako u krugu od **10 m** već postoji oštećenje iste vrste, to je **isto oštećenje viđeno ponovo**. Ako ga nema, nastaje novo.
+5. Svako oštećenje dobija **ocenu ozbiljnosti 0–100**, na osnovu vrste, veličine na slici, jačine udara i broja vožnji koje su ga videle. Ocena se zatim množi faktorom **važnosti ulice** (bulevar ima prednost nad sporednom ulicom) i tako nastaje prioritet.
+6. Za nova oštećenja se iz OpenStreetMap-a dobijaju **ulica i opština**.
+7. Ako je oštećenje **ozbiljno** (ocena ≥ 65) i **potvrđeno** (udarom ili sa bar dve vožnje), sistem sam pravi prijavu po šablonu i označava ga kao „prijavljeno“.
+8. Na mapi se pojavljuju obojeni markeri. Dispečer otvara detalj, vidi automatsku prijavu ili je za manje oštećenje napravi jednim klikom.
+
+---
+
+## 5. Tehnologije i zašto
+
+| Sloj | Izbor | Zašto | Razmatrane alternative |
+|---|---|---|---|
+| Backend | **Python + FastAPI** | ML ekosistem je u Python-u; FastAPI daje automatsku validaciju i Swagger dokumentaciju (`/docs`), što olakšava paralelan rad FE i BE | Flask (bez validacije i dokumentacije „iz kutije“), Django (pretežak za MVP) |
+| Baza | **SQLite + SQLModel** | Nula instalacije, jedan fajl, dovoljno za stotine oštećenja; SQLModel = Pydantic + SQLAlchemy u jednom | PostgreSQL + PostGIS (prostorni upiti su lepši, ali traže server; rastojanja računamo haversine formulom u Python-u) |
+| Pozadinska obrada | **FastAPI BackgroundTasks** | Bez dodatnih servisa; jedna vožnja se obrađuje za minut-dva | Celery + Redis (potrebni tek kad ima više korisnika istovremeno) |
+| Detekcija | **Ultralytics YOLO (nano)** | Brz i na CPU-u, jednostavan trening i evaluacija, dobar transfer learning | Faster R-CNN (sporiji, složeniji trening), YOLO-seg (RDD2022 nema maske) |
+| Video | **OpenCV** | Standard za čitanje kadrova i crtanje okvira | – |
+| Prijave | **Python šablon** | Deterministično, testabilno, bez troška i bez interneta | LLM (Claude, lokalni LLM): vidi O6 |
+| Geokodiranje | **Nominatim (OpenStreetMap)** | Besplatno, bez ključa, daje ulicu, opštinu i tip puta | Google Geocoding (traži ključ i plaća se) |
+| Frontend | **React + Vite + TypeScript** | Brz razvoj; TS hvata neslaganja sa API ugovorom pri kompajliranju | Vue, čist JS |
+| Mapa | **Leaflet + OSM pločice** | Besplatno, bez ključa, dovoljno za markere i rute | Google Maps, Mapbox (ključ, limiti) |
+| Snimanje telefonom | **Browser API-ji** (`getUserMedia`, `MediaRecorder`, `Geolocation`, `DeviceMotionEvent`) + PWA manifest | Isti React kod, bez instalacije; video i senzori dele isti sat | Nativna aplikacija (vidi O1) |
+| Pristup sa telefona | **ngrok** (HTTPS tunel do našeg računara) | Browser daje kameru i senzore samo preko HTTPS-a; bez servera i deploy-a | Deploy na server, lokalni HTTPS (vidi O10); rezerva `cloudflared` |
+
+Spisak svih zavisnosti sa jednom rečenicom „zašto“ dopisuje se ovde kad se doda nova:
+
+| Paket | Zašto |
+|---|---|
+| _(popunjava se tokom razvoja)_ | |
+
+---
+
+## 6. Skupovi podataka
+
+| Skup | Sadržaj | Prednosti | Mane | Odluka |
+|---|---|---|---|---|
+| **RDD2022** (Road Damage Dataset 2022) | ~47 000 slika iz 6 zemalja (Japan, Indija, Češka, Norveška, SAD, Kina), anotacije: D00 uzdužna, D10 poprečna, D20 mrežasta pukotina, D40 rupa | Velik, javan, standard u literaturi (CRDDC takmičenje), slike iz vozila, kao kod nas | Neujednačen broj primera po klasi (rupa ima najmanje); domen nije Srbija | **Osnovni skup**; koristi se podskup |
+| Kaggle/Roboflow pothole skupovi | Stotine do par hiljada slika, samo klasa „rupa“ | Mnogo izraženih rupa | Mali, različit kvalitet, često nisu iz perspektive vozila | Opciono, za dopunu klase D40 |
+| **Naši snimci** (Niš ili drugde) | 2 vožnje iste ulice sa nekoliko jasno vidljivih rupa, snimljene preko `/record` | Pravi uslovi + prava telemetrija; pokazuje da ceo lanac radi | Mali uzorak; ručno popisivanje oštećenja (`ground_truth.json`) | **Test skup za MVP** (O9); ne ulazi u trening |
+
+**Izbor podskupa RDD2022:** _(popuniti u fazi 3: koje zemlje, koliko slika po klasi, podela train/val/test i zašto)_. Početna ideja je da se uzmu Češka i Norveška (evropski putevi, najsličniji našim) i Japan (najveći i najkvalitetniji deo), uz dopunu primerima rupa iz Indije.
+
+---
+
+## 7. Ključne odluke
+
+Format: **Odluka → Zašto → Alternative → Posledica.**
+
+### O1. Snimanje telefonom preko browser-a, bez nativne aplikacije
+- **Odluka:** Telefon snima vožnju na stranici `/record` naše React aplikacije (PWA). Browser API-ji daju kameru (`getUserMedia` + `MediaRecorder`), GPS (`Geolocation`) i akcelerometar (`DeviceMotionEvent`). Na kraju se video i `telemetry.json` šalju na isti endpoint kao kod ručnog otpremanja. Rezerva je običan video + telemetrija koju pravi `simulate_trip.py` duž stvarne ulice.
+- **Zašto:** Dobijamo prave senzorske podatke uz video, a ne trošimo vreme na mobilni razvoj (Android/iOS projekti, prodavnice, potpisivanje). Video i senzori se beleže u istom browser-u, sa istim satom, pa je sinhronizacija tačna bez ikakvog podešavanja. Isti kod radi na Android-u i iPhone-u.
+- **Alternative:** Nativna Android aplikacija ili React Native (mogu da snimaju u pozadini, ali je to višestruko više posla); samo simulacija (bez pravih senzora, pa je potvrda udarom „izmišljena“).
+- **Posledica:** Ekran mora biti upaljen, a stranica u prvom planu dok se snima. Browser traži HTTPS, a to rešava ngrok (O10). AI deo ne zavisi od toga odakle podaci dolaze.
+
+### O2. YOLO „nano“ kao detektor
+- **Odluka:** Ultralytics YOLO (`yolo11n` ili `yolov8n`), fine-tune na RDD2022.
+- **Zašto:** Jednostepeni detektor je dovoljno tačan za ovaj zadatak i radi na CPU-u (~50–150 ms po kadru). Ultralytics daje trening, evaluaciju (mAP, matrica konfuzije) i inferenciju u nekoliko linija. Nano varijanta je mala (~6 MB) i može u git.
+- **Alternative:** Faster R-CNN (bolji za sitne objekte, ali sporiji i složeniji); veće YOLO varijante (s/m: tačnije, ali sporije na CPU-u); segmentacija (bolja procena površine, ali RDD2022 nema maske).
+- **Posledica:** Veličinu oštećenja procenjujemo preko površine okvira (`area_ratio`), što je gruba, ali dovoljna aproksimacija. _(Dopuniti: n vs s, rezultati.)_
+
+### O3. Potvrda udarom: „kamera vidi unapred, akcelerometar oseti kasnije“
+- **Odluka:** Detekcija u trenutku `t` traži udar u prozoru `[t, t+3 s]`, najbliži procenjenom trenutku prelaska `t + 8 m / brzina`. Udar se traži na **intenzitetu** ubrzanja (`√(x²+y²+z²)`) umanjenom za pokretnu medijanu.
+- **Zašto:** Rupa se u kadru vidi pre nego što točak naiđe na nju. Kad bi se udar tražio u istom trenutku kao detekcija, potvrde bi se promašivale. Intenzitet ne zavisi od toga kako je telefon okrenut u držaču, a medijana uklanja gravitaciju i spore promene (kočenje, krivine).
+- **Alternative:** Projekcija na vertikalnu osu (traži kalibraciju orijentacije); ML klasifikator nad prozorima signala (treba označene podatke, a nemamo ih).
+- **Posledica:** Lokacija potvrđenog nalaza je tačnija (mesto udara). Nepotvrđeni nalazi se ne bacaju, ali dobijaju nižu ocenu. Pukotine retko daju udar, i to je očekivano.
+
+### O4. Inkrementalno klasterovanje umesto DBSCAN-a
+- **Odluka:** Svaka nova detekcija se pripaja najbližem postojećem oštećenju iste grupe u krugu od 10 m, a ako takvog nema, otvara novo.
+- **Zašto:** Podaci stižu vožnju po vožnju, a oštećenja imaju **stabilne ID-jeve** za koje se vezuju status i prijava. DBSCAN bi se morao pokretati nad svim tačkama posle svake vožnje, pa bi se klasteri mogli spojiti ili raspasti i ID-jevi bi se menjali. Naš pristup je O(n) po detekciji i lako se objašnjava.
+- **Alternative:** DBSCAN/HDBSCAN nad svim detekcijama (bolje za grupnu analizu, ali bez stabilnih ID-jeva); mrežne ćelije (geohash), koje lome klaster na granici ćelije.
+- **Posledica:** Rezultat zavisi od redosleda vožnji, što je za MVP prihvatljivo. Rupa i pukotina na istom mestu ostaju odvojena oštećenja.
+
+### O5. Ocena ozbiljnosti pravilima, ne naučenim modelom
+- **Odluka:** Ozbiljnost je ponderisana suma četiri normalizovana signala (vrsta, veličina, udar, broj potvrda). Prioritet je ozbiljnost pomnožena faktorom tipa puta. Formule su u ARCHITECTURE.md §8.
+- **Važno:** YOLO model se **koristi**. On odgovara na pitanje *„da li ovde postoji oštećenje, koje vrste i koliko je veliko na slici“*. Formula odgovara na drugo pitanje, *„koliko je to oštećenje hitno“*, i kao ulaz koristi izlaz YOLO-a (klasu i veličinu okvira), plus udar sa akcelerometra i broj vožnji.
+- **Primer:** udarna rupa, okvir zauzima 3 % kadra, udar 7,9 m/s², viđena u 2 vožnje:
+  `100 × (0,35·1,0 + 0,30·0,6 + 0,25·0,7 + 0,10·0,33) ≈ 74` → **visoka**. Na bulevaru je prioritet 74, a u sporednoj ulici ≈ 61.
+  Uzdužna pukotina, okvir 2 % kadra, bez udara, 1 vožnja: `100 × (0,35·0,4 + 0,30·0,4) = 26` → **niska**.
+- **Zašto:** Nemamo označene podatke o „stvarnoj ozbiljnosti“, pa nemamo na čemu da treniramo. Pravila su transparentna: na odbrani se tačno može reći zašto je neka rupa na prvom mestu. Težine su na jednom mestu i lako se podešavaju.
+- **Alternative:** Regresioni model (nema labela); fuzzy logika (izražajnija, ali teža za objašnjenje bez dobitka u MVP-u).
+- **Posledica:** Težine su ekspertska procena; kalibracija i primeri se upisuju u §8.
+
+### O6. Prijava po šablonu, bez LLM-a
+- **Odluka:** Tekst prijave pravi fiksni šablon popunjen podacima o oštećenju. Sistem prijavu pravi **sam** kad je oštećenje ozbiljno (ocena ≥ 65) i potvrđeno (udar ili bar 2 vožnje), a dispečer je može napraviti i ručno. Pitanja o stanju ulica na prirodnom jeziku (LLM asistent) nisu deo MVP-a, jer mapa sa filterima i lista prioriteta već odgovaraju na to.
+- **Zašto:** Službeni dopis ionako ima fiksnu formu. LLM bi samo prepričavao iste podatke, uz rizik da nešto izmisli. Šablon je determinističan (isti ulaz → isti tekst), lako se testira, ne košta ništa i radi bez interneta. „Inteligentni“ deo je **odluka kada prijaviti**, a ona zavisi od ocene ozbiljnosti i nezavisne potvrde, ne od lepog teksta.
+- **Alternative:** LLM (npr. Claude) za tekst prijave: prirodniji jezik, ali trošak, ključ, nedeterminizam i rizik od izmišljanja. LLM asistent sa pitanjima tipa „Koje ulice na Paliluli imaju najviše oštećenja?“: koristan kad podataka bude mnogo i kad sistem koriste ljudi koji ne žele da filtriraju mapu.
+- **Posledica:** Manje posla i manje zavisnosti u MVP-u. LLM asistent je naveden u [daljem radu](#11-ograničenja-i-dalji-rad) kao prirodan sledeći korak.
+
+### O7. Mock režimi za sve spoljne zavisnosti
+- **Odluka:** Detektor i geokoder imaju mock varijantu koja se bira env promenljivom.
+- **Zašto:** FE može da se razvija bez modela; testovi su deterministički; demo radi i ako zakaže internet.
+- **Posledica:** Na odbrani se uvek može pokazati ceo tok, a pravi model i geokodiranje se uključuju kad su dostupni.
+
+### O8. Jedan repozitorijum, ugovor u markdown-u
+- **Odluka:** FE i BE su u istom repou; ugovor između njih je ARCHITECTURE.md, a ne generisani OpenAPI klijent.
+- **Zašto:** Dve osobe, mali API; markdown se čita lakše od OpenAPI specifikacije, a FastAPI svakako daje `/docs` za proveru.
+- **Alternative:** Generisanje TS tipova iz OpenAPI-ja (korisno tek kad API naraste).
+
+### O9. Trening na RDD2022, test na našim snimcima
+- **Odluka:** Model se trenira (dotrenira) na RDD2022, a MVP se proverava na 2 naše vožnje iste ulice (Niš ili drugde) sa nekoliko jasno vidljivih rupa, snimljene preko `/record`. Za svaku vožnju postoji ručno napravljen spisak oštećenja (`ground_truth.json`), pa sistem sam računa precision i recall. Kadrovi iz test vožnji ne ulaze u trening, jer bi model tada na testu „prepoznavao“ slike koje je već video i rezultat bi bio previše dobar.
+- **Zašto:** Cilj MVP-a je da pokaže da ceo lanac (kamera → model → senzori → mapa) radi u stvarnoj vožnji, a ne samo na slikama iz Japana i Norveške. Opšta tačnost modela se meri na RDD2022 test skupu (§8.1), a naši snimci su studija slučaja. Isti snimci i isti ground truth daju ponovljivu proveru posle svake izmene (`tools/smoke.py`).
+- **Alternative:** Javni dashcam snimci sa interneta (nisu naš domen, nema telemetrije, nejasna licenca); veći broj sopstvenih snimaka (više rada na anotaciji nego što MVP traži).
+- **Posledica:** Mali uzorak, pa se rezultati ne predstavljaju kao opšta tačnost. Poređenje sa ground truth-om se radi po vremenu u videu, a ne po GPS-u, pa radi i kad je telemetrija simulirana.
+
+### O10. ngrok umesto deploy-a za pristup sa telefona
+- **Odluka:** Aplikacija radi na našem računaru, a telefon joj pristupa preko ngrok HTTPS linka (`ngrok http 5173`).
+- **Zašto:** Kamera, GPS i senzori u browser-u rade samo preko HTTPS-a. ngrok to daje jednom komandom, bez servera, domena i sertifikata. Snimak stiže direktno u našu lokalnu bazu. Za MVP koji koriste 2–3 osobe to je dovoljno.
+- **Alternative:** Deploy na hosting (Render, Railway, VPS): javni link 24/7, ali treba podesiti server, skladište za video i bazu, a besplatni planovi su spori za YOLO na CPU-u. Lokalni HTTPS sa samopotpisanim sertifikatom: telefon mora biti na istoj Wi-Fi mreži i prikazuje upozorenja. Cloudflare quick tunnel (`cloudflared`): radi isto i ostaje kao rezerva.
+- **Posledica:** Računar mora biti upaljen dok se snima. Link je javan dok ngrok radi, pa se gasi posle snimanja. Za stvarnu upotrebu sledeći korak je deploy (dalji rad).
+- **Postavka u timu:** BE (sa YOLO obradom) radi na jačem laptopu, a FE i `/record` na drugom. Telefon vidi samo FE (jedan ngrok tunel), a Vite proxy prosleđuje zahteve BE laptopu preko lokalne mreže. Ako laptopovi nisu u istoj mreži, BE dobija drugi tunel na nalogu drugog člana, jer besplatan ngrok dozvoljava jednog agenta po nalogu. Uputstvo je u AGENTS.md §4.6.
+
+_(Nove odluke dodavati kao O11, O12, ...)_
+
+---
+
+## 8. Eksperimenti i rezultati
+
+### 8.1 Model za detekciju
+
+| Eksperiment | Podaci (train/val/test) | Model | Epohe | mAP50 | mAP50-95 | P | R | Napomena |
+|---|---|---|---|---|---|---|---|---|
+| E1 – bazni | _TBD_ | yolo11n | 30 | | | | | provera toka |
+| E2 – konačni | _TBD_ | | | | | | | |
+| E3 – + Niš kadrovi | _TBD_ | | | | | | | opciono |
+
+Po klasi (konačni model):
+
+| Klasa | P | R | mAP50 |
+|---|---|---|---|
+| D00 uzdužna | | | |
+| D10 poprečna | | | |
+| D20 mrežasta | | | |
+| D40 rupa | | | |
+
+_(Ovde ubaciti matricu konfuzije, krive učenja i 4–6 primera dobrih i loših detekcija.)_
+
+### 8.2 Test na našim snimcima iz Niša
+
+| Snimak | Trajanje | Oštećenja u ground truth-u | Režim | TP | FP | FN | Precision | Recall | Auto-prijavljeno (od toga tačno) |
+|---|---|---|---|---|---|---|---|---|---|
+| snimak 1 | | | yolo, conf 0,35 | | | | | | |
+| snimak 2 | | | yolo, conf 0,35 | | | | | | |
+
+_(Ispisuje `tools/smoke.py`. Ispod tabele: primeri tačnih, lažnih i propuštenih detekcija sa slikama i tipične greške: senke, šahtovi, zakrpe, mokar asfalt.)_
+
+### 8.3 Fuzija i klasterovanje
+_(Na demo vožnjama: koliko detekcija je potvrđeno udarom; koliko je nastalo oštećenja pre i posle klasterovanja; uticaj `CLUSTER_RADIUS_M` od 5, 10 i 15 m.)_
+
+### 8.4 Kalibracija parametara
+
+| Datum | Parametar | Staro → novo | Razlog / efekat |
+|---|---|---|---|
+| | | | |
+
+### 8.5 Automatska prijava
+_(Na demo vožnjama: koliko oštećenja je prešlo prag i automatski prijavljeno; koliko od njih su stvarna oštećenja, a koliko lažne detekcije; kako se to menja sa `AUTO_REPORT_MIN_SEVERITY` 55/65/75 i sa uslovom potvrde i bez njega. Primer jedne generisane prijave.)_
+
+---
+
+## 9. Testiranje kod korisnika (faza 5)
+_(Ispitanici, scenario, rezultati zadataka, SUS skor, citati iz otvorenih odgovora, zaključci i lista poboljšanja.)_
+
+## 10. Povratne informacije sa prezentacije MVP-a (faza 4)
+
+| Ko | Primedba | Šta smo uradili |
+|---|---|---|
+| | | |
+
+---
+
+## 11. Ograničenja i dalji rad
+- **Domen podataka:** model je treniran na putevima drugih zemalja, a na našim ulicama očekuje se pad tačnosti. Rešenje je anotacija lokalnih snimaka.
+- **Veličina, ne dubina:** iz jedne kamere procenjujemo površinu, ne dubinu. Udar je delimična zamena.
+- **Tačnost GPS-a u telefonu** je 3–10 m, što je isti red veličine kao radijus klastera. Dve bliske rupe se mogu spojiti.
+- **Prometnost ulice** je aproksimirana tipom puta iz OSM-a.
+- **Vreme obrade:** obrada je naknadna, ne u realnom vremenu. Na telefonu bi model morao da radi lokalno (TFLite/CoreML).
+- **Privatnost:** snimci mogu sadržati lica i registarske tablice. Za stvarnu upotrebu potrebno je zamagljivanje pre čuvanja.
+- **Dalji rad:**
+  - **LLM asistent** za pitanja o stanju ulica na prirodnom jeziku („Koje ulice na Paliluli imaju najviše oštećenja?“, „Šta se pogoršalo ovog meseca?“). Model bi kroz *tool use* pozivao iste API funkcije koje koristi mapa, pa ne bi pisao SQL niti izmišljao podatke;
+  - stvarno slanje prijava (mejl ili integracija sa sistemom prijava grada) i povratna informacija kad je oštećenje popravljeno;
+  - nativna aplikacija koja snima u pozadini i šalje sama, bez ručnog starta; detekcija direktno na telefonu (TFLite/CoreML), pa se šalju samo nalazi, ne ceo video;
+  - deploy na server umesto ngrok-a, da bi više vozača moglo da snima istovremeno;
+  - detekcija „popravljeno“ (vožnja prođe, a oštećenje se više ne vidi);
+  - segmentacija za tačniju površinu oštećenja.
+
+---
+
+## 12. Pripremljena pitanja za odbranu
+
+| Pitanje | Kratak odgovor |
+|---|---|
+| Gde je tu AI, a gde obično programiranje? | AI: detekcija (CNN), fuzija senzora i detekcija pikova, klasterovanje, ekspertski sistem za ocenu i odluku o prijavi. Programiranje: API, baza, mapa, šablon prijave. Zašto ocena nije učena objašnjava O5. |
+| Zašto YOLO? | O2: brzina na CPU-u, jednostavan transfer learning, standardne metrike. |
+| Kako znate da je detekcija tačna? | mAP na test skupu (§8.1), ručna provera na snimcima iz Niša (§8.2) i potvrda udarom kao nezavisan signal (O3). |
+| Šta ako vozač zaobiđe rupu? | Nalaz ostaje, ali nepotvrđen i sa nižom ocenom; ako ga druge vožnje vide, ocena raste. |
+| Zašto ne DBSCAN? | O4: stabilni ID-jevi i inkrementalni dolazak podataka. |
+| Kako se računa prioritet? | ARCHITECTURE.md §8.3–8.4, uz konkretan primer sa mape. |
+| Zašto niste koristili LLM? | O6: prijava ima fiksnu formu, a šablon je pouzdaniji i besplatan. LLM asistent je sledeći korak (dalji rad). |
+| Šta ako sistem automatski prijavi lažnu detekciju? | Za auto-prijavu je potrebna nezavisna potvrda (udar ili druga vožnja); dispečer može da je označi kao „odbačeno“; §8.5 pokazuje koliko se to dešava. |
+| Zašto niste pravili mobilnu aplikaciju? | O1: snimamo preko browser-a, koji daje kameru, GPS i akcelerometar bez instalacije; nativna aplikacija bi donela samo snimanje u pozadini, a koštala bi mnogo vremena. |
+| Kako telefon pristupa aplikaciji bez servera? | O10: ngrok tunel daje HTTPS link do našeg računara. |
+
+---
+
+## 13. Promene u odnosu na početnu ideju (faza 1)
+
+| Početna ideja | Sada | Zašto |
+|---|---|---|
+| Mobilna aplikacija za snimanje | Veb stranica `/record` (PWA) preko ngrok-a; simulacija kao rezerva | O1, O10 |
+| Detekcija „u realnom vremenu“ | Naknadna obrada otpremljene vožnje | Jednostavnije, a AI deo je isti |
+| Prioritet po „prometnosti ulice“ | Tip puta iz OSM-a kao zamena | Nema javnih podataka o saobraćaju za Niš |
+| Naziv „Rano Uočavanje…“ | „Uočavanje Putnih oštećenja uz AI“ | Usaglašeno sa prijavom u fazi 1 |
+| LLM asistent: prijava + pitanja o stanju ulica | Prijava po šablonu, automatski kad su uslovi ispunjeni; bez asistenta | O6; asistent je u daljem radu |
+
+---
+
+## 14. Dnevnik rada
+
+| Datum | Ko | Šta je urađeno | Napomena |
+|---|---|---|---|
+| 16.11.2026. | tim | Faza 1 predata: tim, naziv, opis | |
+| 05.12.2026. | Jovan (+AI) | Postavljeni AGENTS.md, CLAUDE.md, PLAN.md, ARCHITECTURE.md (ugovor v0.1.0), DESCRIPTION.md | Odluke O1–O8 |
+| 05.12.2026. | Jovan (+AI) | LLM izbačen iz MVP-a; prijava po šablonu sa automatskim okidanjem (ugovor v0.2.0) | O6 izmenjena |
+| 05.12.2026. | Jovan (+AI) | Test samo na 2 naša snimka iz Niša + `ground_truth.json` i `tools/smoke.py`; AGENTS.md dobio sekciju za pokretanje i validaciju | O9 |
+| 05.12.2026. | Jovan (+AI) | Snimanje telefonom (`/record`, PWA + ngrok) prešlo iz opcionog u plan (Sprint 3); Linux komande u AGENTS.md; pojašnjeno da je dotreniranje na RDD2022 osnova, a test snimci ne ulaze u trening (ugovor v0.3.0) | O1 izmenjena, O9 izmenjena, nova O10 |
+| 05.12.2026. | Jovan (+AI) | Postavka sa dva laptopa (BE na jednom, FE + ngrok na drugom), `BACKEND_URL` za Vite proxy (ugovor v0.3.1) | dopuna O10 |
+| 05.12.2026. | Jovan (+AI) | Pravila za kratke izveštaje po fazama (`reports/faza-N.md`, 2–4 strane, na zahtev) u AGENTS.md §10 | |
+| 05.12.2026. | Jovan (+AI) | Razvojni vs. finalni repo: `.gitattributes` (export-ignore za razvojne fajlove), tagovi po sprintu/fazi, README pisan za finalni repo | AGENTS.md §8.1 |

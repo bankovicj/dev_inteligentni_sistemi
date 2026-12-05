@@ -1,0 +1,10 @@
+# Razvojni fajlovi koji NE idu u finalni repozitorijum.
+# `git archive <tag>` ih automatski izostavlja (vidi AGENTS.md §8.1).
+AGENTS.md       export-ignore
+CLAUDE.md       export-ignore
+PLAN.md         export-ignore
+ARCHITECTURE.md export-ignore
+DESCRIPTION.md  export-ignore
+reports/**      export-ignore
+.claude/**      export-ignore
+.gitattributes  export-ignore
