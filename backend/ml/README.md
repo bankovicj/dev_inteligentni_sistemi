@@ -58,7 +58,7 @@ Opcije: `--countries`, `--max-images` (najviše slika sa oštećenjem po zemlji,
 
 Trening na CPU-u nije praktičan (jedna epoha punog skupa traje oko pola sata). Postoje tri mogućnosti:
 
-**A. Google Colab (besplatan GPU).** Otvoriti `train.ipynb` u Colab-u (*File → Upload notebook* ili *Open from GitHub*), izabrati GPU runtime i pokrenuti ćelije redom. Notebook sam preuzima RDD2022, priprema skup i čuva rezultate na Google Drive (`MyDrive/rupai/runs/<ime>`). Na Colab GPU-u jedna epoha traje ~3,8 min (30 epoha ≈ 1 h 53 min), pa 100 epoha traje ~6 h. Ako se sesija prekine, u prvoj ćeliji postaviti `RESUME = True` i ponovo pokrenuti sve ćelije: trening se nastavlja od poslednje sačuvane epohe (`last.pt` na Drive-u).
+**A. Google Colab (besplatan GPU).** Otvoriti `train.ipynb` u Colab-u (*File → Upload notebook* ili *Open from GitHub*), izabrati GPU runtime i pokrenuti ćelije redom. Repozitorijum je privatan, pa notebook kod preuzima GitHub tokenom iz Colab *Secrets* (ključ `GH_TOKEN`, token koji sme samo da čita repo, sa kratkim rokom važenja). Notebook sam preuzima RDD2022, priprema skup i čuva rezultate na Google Drive (`MyDrive/rupai/runs/<ime>`). Na Colab GPU-u jedna epoha traje ~3,8 min (30 epoha ≈ 1 h 53 min), pa 100 epoha traje ~6 h. Ako se sesija prekine, u prvoj ćeliji postaviti `RESUME = True` i ponovo pokrenuti sve ćelije: trening se nastavlja od poslednje sačuvane epohe (`last.pt` na Drive-u).
 
 **B. Računar sa NVIDIA grafičkom karticom.** Ista komanda kao na Colab-u:
 ```bash
