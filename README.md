@@ -44,6 +44,16 @@ $PY -m tools.smoke ../sample_data/trips/<ime>      # obrada test vožnje + preci
 ```
 Video snimci test vožnji nisu u repozitorijumu; kopiraju se u `sample_data/trips/<ime>/` pre pokretanja.
 
+**Čist start za demonstraciju** (pravi model i nazivi ulica; u `backend/.env`: `DETECTOR=yolo`, `GEOCODER=nominatim`, a model u `backend/weights/best.pt`)
+```bash
+cd backend
+$PY -m uvicorn app.main:app --port 8000                # 1. terminal: server
+$PY -m tools.seed --reset                              # 2. terminal: prazna baza + demo oštećenja po Nišu
+$PY -m tools.smoke ../sample_data/trips/<snimak-1>     # prva vožnja: nova oštećenja
+$PY -m tools.smoke ../sample_data/trips/<snimak-2>     # ista ulica još jednom: ista oštećenja dobijaju potvrdu druge vožnje
+```
+`seed --reset` radi i dok server radi. Posle toga je na mapi ~40 demo oštećenja i oštećenja iz dve vožnje, sa izmerenom tačnošću u odnosu na ručno popisane rupe.
+
 ## Snimanje telefonom
 
 Kamera, GPS i akcelerometar u browser-u rade samo preko HTTPS-a, pa se koristi ngrok:

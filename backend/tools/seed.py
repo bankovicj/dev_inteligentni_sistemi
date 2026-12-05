@@ -6,14 +6,20 @@
 Creates 3 finished demo trips and --count damages (default 40) with 1-4 detections each,
 synthetic frame images, and a mix of classes, severities and statuses. Severity and priority
 are computed by the same rules as for real trips. Deterministic for a given --seed.
-Street geometry: OpenStreetMap (© OpenStreetMap contributors, ODbL).
+
+The demo trips drive parts of one route through all the streets (seed_route.json), so each
+gets a GPS telemetry file and a route on the map; a damage is seen only by trips that pass it,
+at the moment they pass it. Street geometry: OpenStreetMap; route: OSRM over OpenStreetMap
+data (© OpenStreetMap contributors, ODbL).
 """
 
 import argparse
+import json
 import math
 import random
 import shutil
 from datetime import timedelta
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -26,6 +32,7 @@ from app.services.clustering import haversine_m
 from app.services.damages import make_report, refresh_damage
 from app.services.frames import draw_detection, save_jpeg
 from app.services.reports import should_auto_report
+from tools.simulate_trip import cumulative_m, point_at
 
 # (street, district, OSM road type, polyline [(lat, lon), ...])
 STREETS = [
@@ -45,7 +52,15 @@ STREETS = [
 
 CLASS_WEIGHTS = {"pothole": 0.40, "alligator_crack": 0.25, "longitudinal_crack": 0.20, "transverse_crack": 0.15}
 STATUS_WEIGHTS = {"new": 0.70, "reported": 0.10, "in_repair": 0.08, "fixed": 0.07, "rejected": 0.05}
-TRIPS = [("Demo: Bulevar Nemanjića i centar", 9), ("Demo: Medijana – jutro", 5), ("Demo: Crveni Krst i Pantelej", 2)]
+# (name, days ago, part of the route it drives: from-to as fractions of its length)
+TRIPS = [
+    ("Demo: krug kroz Niš", 9, (0.0, 1.0)),
+    ("Demo: Crveni Krst i centar", 5, (0.0, 0.55)),
+    ("Demo: centar, Pantelej i Medijana", 2, (0.45, 1.0)),
+]
+ROUTE = json.loads((Path(__file__).with_name("seed_route.json")).read_text(encoding="utf-8"))
+SPEED_MPS = 9.5  # ~34 km/h
+LOOKAHEAD_S = 1.0  # a damage is in the frame about a second before the car reaches it
 FRAME_W, FRAME_H = 960, 540
 M_PER_DEG_LAT = 111_320.0
 
@@ -114,22 +129,46 @@ def synthetic_frame(rng: random.Random, damage_class: str, bbox) -> np.ndarray:
     return img
 
 
+def route_position(cum: list[float], lat: float, lon: float) -> float:
+    """Distance along the route (m) of the route point nearest to (lat, lon)."""
+    i = min(range(len(ROUTE)), key=lambda k: haversine_m(lat, lon, *ROUTE[k]))
+    return cum[i]
+
+
+def write_telemetry(trip: Trip, cum: list[float], start_m: float) -> None:
+    """GPS (1 Hz) along the driven part of the route, so the trip has a route on the map."""
+    gps = []
+    for t in range(int(trip.duration_s) + 1):
+        lat, lon = point_at(ROUTE, cum, start_m + SPEED_MPS * t)
+        gps.append({"t": t, "lat": round(lat, 6), "lon": round(lon, 6), "speed_mps": SPEED_MPS, "accuracy_m": 5.0})
+    trip.telemetry_path = f"uploads/{trip.id}/telemetry.json"
+    path = settings.data_dir / trip.telemetry_path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"version": 1, "source": "simulated",
+                                "started_at": trip.started_at.isoformat().replace("+00:00", "Z"), "gps": gps}),
+                    encoding="utf-8")
+
+
 def seed(count: int, seed_value: int) -> dict:
     rng = random.Random(seed_value)
     lengths = [sum(haversine_m(*a, *b) for a, b in zip(line, line[1:])) for *_, line in STREETS]
+    cum = cumulative_m(ROUTE)
     stats = {"trips": 0, "damages": 0, "detections": 0}
     with Session(engine) as session:
         now = utcnow().replace(microsecond=0)
-        trips = []
-        for name, days_ago in TRIPS:
+        trips, spans = [], {}
+        for name, days_ago, (start_f, end_f) in TRIPS:
+            start_m, end_m = start_f * cum[-1], end_f * cum[-1]
             started = now - timedelta(days=days_ago, hours=rng.randint(1, 6))
             trip = Trip(name=name, status=TripStatus.done, progress=1.0, started_at=started,
-                        created_at=started + timedelta(minutes=10), duration_s=round(rng.uniform(240, 600), 1),
-                        distance_m=round(rng.uniform(2500, 6000), 1))
+                        created_at=started + timedelta(hours=1), duration_s=round((end_m - start_m) / SPEED_MPS, 1),
+                        distance_m=round(end_m - start_m, 1))
             trip.frames_processed = int(trip.duration_s * settings.sample_fps)
             session.add(trip)
+            session.flush()
+            write_telemetry(trip, cum, start_m)
             trips.append(trip)
-        session.flush()
+            spans[trip.id] = (start_m, end_m)
         per_trip = {t.id: {"detections": 0, "confirmed": 0, "new": 0, "auto": 0} for t in trips}
 
         for _ in range(count):
@@ -137,8 +176,10 @@ def seed(count: int, seed_value: int) -> dict:
             lat, lon = point_on_street(rng, line)
             damage_class = rng.choices(list(CLASS_WEIGHTS), weights=list(CLASS_WEIGHTS.values()))[0]
             status = rng.choices(list(STATUS_WEIGHTS), weights=list(STATUS_WEIGHTS.values()))[0]
-            seen_by = sorted(rng.sample(trips, rng.choices([1, 2, 3], weights=[0.55, 0.30, 0.15])[0]),
-                             key=lambda t: t.started_at)
+            at_m = route_position(cum, lat, lon)
+            passing = [t for t in trips if spans[t.id][0] <= at_m <= spans[t.id][1]]
+            k = min(len(passing), rng.choices([1, 2, 3], weights=[0.55, 0.30, 0.15])[0])
+            seen_by = sorted(rng.sample(passing, k), key=lambda t: t.started_at)
             damage = Damage(lat=lat, lon=lon, damage_class=DamageClass(damage_class), status=DamageStatus(status),
                             street=street, district=district, road_type=RoadType(road_type))
             session.add(damage)
@@ -146,17 +187,18 @@ def seed(count: int, seed_value: int) -> dict:
             per_trip[seen_by[0].id]["new"] += 1
 
             for trip in seen_by:
-                for _ in range(rng.choice([1, 1, 2])):
+                passed_at = (at_m - spans[trip.id][0]) / SPEED_MPS
+                for i in range(rng.choice([1, 1, 2])):
                     confidence = round(rng.uniform(0.40, 0.92), 2)
                     confirmed = rng.random() < (0.75 if damage_class == "pothole" else 0.10)
                     bbox = random_bbox(rng, damage_class)
-                    t = round(rng.uniform(5, trip.duration_s - 5), 1)
+                    t = round(max(0.0, passed_at - LOOKAHEAD_S - 0.5 * i + rng.uniform(-0.2, 0.2)), 1)
                     det_lat, det_lon = jitter(rng, lat, lon, 2.5)
                     det = Detection(
                         trip_id=trip.id, damage_id=damage.id, t=t, seen_at=trip.started_at + timedelta(seconds=t),
                         lat=det_lat, lon=det_lon, damage_class=DamageClass(damage_class), confidence=confidence,
                         bbox_x=bbox[0], bbox_y=bbox[1], bbox_w=bbox[2], bbox_h=bbox[3],
-                        area_ratio=bbox[2] * bbox[3], speed_mps=round(rng.uniform(6, 13), 1), confirmed=confirmed,
+                        area_ratio=bbox[2] * bbox[3], speed_mps=SPEED_MPS, confirmed=confirmed,
                         shock_ms2=round(rng.uniform(3.5, 9.5), 1) if confirmed else None,
                     )
                     session.add(det)
