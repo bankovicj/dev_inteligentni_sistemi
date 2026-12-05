@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import { getTrip, getTripDetections } from '../api/client'
 import type { DetectionOut, LatLon } from '../api/types'
 import BaseMap from '../components/BaseMap'
-import DetectionMarker, { GROUP_COLOR } from '../components/DetectionMarker'
+import DetectionMarker from '../components/DetectionMarker'
 import FitBounds from '../components/FitBounds'
 import ProgressBar from '../components/ProgressBar'
 import TripStatusBadge from '../components/TripStatusBadge'
@@ -11,7 +11,7 @@ import { POLL_INTERVAL_MS } from '../config'
 import { formatDateTime, formatDistance, formatDuration, formatNumber, formatPercent } from '../format'
 import { useFetch } from '../hooks/useFetch'
 import { useInterval } from '../hooks/useInterval'
-import { DAMAGE_CLASS_LABEL, capitalize } from '../labels'
+import { DAMAGE_CLASS_LABEL, DAMAGE_GROUP_COLOR, capitalize } from '../labels'
 
 export default function TripPage() {
   const { id = '' } = useParams()
@@ -76,11 +76,11 @@ export default function TripPage() {
           </BaseMap>
           <div className="legend">
             <span>
-              <i style={{ background: GROUP_COLOR.pothole }} />
+              <i style={{ background: DAMAGE_GROUP_COLOR.pothole }} />
               rupa
             </span>
             <span>
-              <i style={{ background: GROUP_COLOR.crack }} />
+              <i style={{ background: DAMAGE_GROUP_COLOR.crack }} />
               pukotina
             </span>
             <span>

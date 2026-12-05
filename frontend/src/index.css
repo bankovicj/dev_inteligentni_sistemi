@@ -727,3 +727,108 @@ th {
   background: #fdecea;
   color: #8a1c1c;
 }
+
+/* ---- Mode badge (top bar) ---- */
+
+.mode-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.mode-badge i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.mode-badge.yolo i {
+  background: #66bb6a;
+}
+
+.mode-badge.mock i {
+  background: #ffb74d;
+}
+
+.mode-badge.offline i {
+  background: #ef5350;
+}
+
+@media (max-width: 760px) {
+  .mode-text {
+    display: none;
+  }
+
+  .mode-badge {
+    padding: 6px;
+  }
+}
+
+/* ---- Detection on one image ---- */
+
+.notice {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #fff4e5;
+  color: #7a4100;
+}
+
+.file-pick {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.file-pick input {
+  display: none;
+}
+
+.frame {
+  position: relative;
+  display: block;
+}
+
+.bbox {
+  position: absolute;
+  border: 3px solid;
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.bbox-label {
+  position: absolute;
+  left: -3px;
+  bottom: 100%;
+  padding: 1px 6px;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bbox-label.inside {
+  top: 0;
+  bottom: auto;
+  left: 0;
+}
+
+.detect-layout {
+  align-items: start;
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 50%;
+}

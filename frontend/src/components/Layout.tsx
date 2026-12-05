@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router'
+import ModeBadge from './ModeBadge'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Mapa', end: true },
@@ -22,6 +23,7 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
+        <ModeBadge />
       </header>
       <main className="content">
         <Outlet />

@@ -13,6 +13,12 @@ export const DAMAGE_GROUP_LABEL: Record<DamageGroup, string> = {
   crack: 'pukotina',
 }
 
+/** Pothole and crack detections get different colors on maps and images. */
+export const DAMAGE_GROUP_COLOR: Record<DamageGroup, string> = {
+  pothole: '#6a1b9a',
+  crack: '#1565c0',
+}
+
 export const SEVERITY_LABEL: Record<SeverityLevel, string> = {
   low: 'niska',
   medium: 'srednja',

@@ -7,6 +7,8 @@ import type {
   DamageQuery,
   DamageStatus,
   DetectionOut,
+  DetectOut,
+  HealthOut,
   StatsOut,
   TripDetail,
   TripOut,
@@ -23,16 +25,18 @@ export class ApiError extends Error {
   }
 }
 
+const NETWORK_ERROR = 'Server nije dostupan. Proveri da li backend radi.'
+
 function messageFromBody(status: number, body: unknown): string {
   const detail = (body as Partial<ApiErrorBody> | null)?.detail
   if (typeof detail === 'string') return detail
+  // The dev server proxy answers 502-504 when the backend is not running.
+  if (status >= 502 && status <= 504) return NETWORK_ERROR
   if (status === 404) return 'Traženi podatak ne postoji.'
   if (status === 413) return 'Fajl je prevelik.'
   if (status === 422) return 'Neispravan zahtev.'
   return `Greška na serveru (${status}).`
 }
-
-const NETWORK_ERROR = 'Server nije dostupan. Proveri da li backend radi.'
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
@@ -131,6 +135,17 @@ export function uploadTrip(upload: TripUpload, onProgress?: (fraction: number) =
 
 // ---- Misc ----
 
+export function getHealth(): Promise<HealthOut> {
+  return request('/api/health')
+}
+
 export function getStats(): Promise<StatsOut> {
   return request('/api/stats')
+}
+
+/** Runs the detector on one image; nothing is saved on the server. */
+export function detectImage(image: File): Promise<DetectOut> {
+  const form = new FormData()
+  form.append('image', image, image.name)
+  return request('/api/detect', { method: 'POST', body: form })
 }
