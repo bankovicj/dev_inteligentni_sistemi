@@ -177,8 +177,8 @@ Cilj: vožnje snimamo telefonom preko browser-a, sa pravim GPS-om i akcelerometr
 - [ ] Merenje vremena obrade demo vožnje na CPU-u. Ako je presporo: smanjiti `SAMPLE_FPS` ili `IMG_SIZE`, ništa složenije
 
 **FE**
-- [ ] `DetectPage`: upload slike, crtanje okvira (canvas/absolutni div-ovi), klasa + pouzdanost, vreme inferencije
-- [ ] Traka sa režimom rada (`/api/health`): „Detektor: YOLO / mock“
+- [x] `DetectPage`: upload slike, crtanje okvira (canvas/absolutni div-ovi), klasa + pouzdanost, vreme inferencije (apsolutni div-ovi preko slike; na telefonu se može i fotografisati)
+- [x] Traka sa režimom rada (`/api/health`): „Detektor: YOLO / mock“ (u gornjoj traci, osvežava se na 30 s; „Server nije dostupan“ kad BE ne radi)
 
 **Demo:** naš snimak sa telefona → stvarne detekcije modela na mapi, sa precision/recall naspram ground truth-a.
 

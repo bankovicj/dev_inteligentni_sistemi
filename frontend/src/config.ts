@@ -18,3 +18,6 @@ export const SHOCK_HINT_MS2 = 3
  * while recording, the last known position is repeated, so a standing phone still yields ~1 point per 2 s.
  */
 export const GPS_HOLD_AFTER_S = 2
+
+/** Largest image accepted for single-image detection. */
+export const MAX_IMAGE_MB = 20

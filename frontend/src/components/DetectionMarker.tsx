@@ -2,13 +2,11 @@ import { CircleMarker, Popup } from 'react-leaflet'
 import { Link } from 'react-router'
 import type { DetectionOut } from '../api/types'
 import { formatNumber, formatPercent } from '../format'
-import { DAMAGE_CLASS_LABEL, capitalize, damageGroup } from '../labels'
+import { DAMAGE_CLASS_LABEL, DAMAGE_GROUP_COLOR, capitalize, damageGroup } from '../labels'
 
-/** Pothole and crack detections get different colors; confirmed ones are filled. */
-export const GROUP_COLOR = { pothole: '#6a1b9a', crack: '#1565c0' } as const
-
+/** Detection on a map; confirmed ones (shock in the accelerometer) are filled. */
 export default function DetectionMarker({ detection }: { detection: DetectionOut }) {
-  const color = GROUP_COLOR[damageGroup(detection.damage_class)]
+  const color = DAMAGE_GROUP_COLOR[damageGroup(detection.damage_class)]
   return (
     <CircleMarker
       center={[detection.lat, detection.lon]}
