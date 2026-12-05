@@ -73,7 +73,7 @@ Plan prati faze iz zadatka predmeta (*Inteligentni sistemi 2026/27 – Projekat,
 - [x] **[ML]** Preuzimanje RDD2022 i analiza: broj slika i instanci po klasi i zemlji (grafik ide u izveštaj) → DESCRIPTION.md §6, `backend/ml/rdd2022_stats.png`
 - [x] **[ML]** `ml/prepare_rdd2022.py`: konverzija XML → YOLO txt, zadržavanje 4 klase (D00, D10, D20, D40), izbor podskupa (predlog: Češka + Norveška + Japan, uz deo Indije zbog rupa), podela train/val/test
 - [x] **[ML]** `ml/train.py` (trening + evaluacija na test podeli → `test_metrics.json`) i `ml/train.ipynb` (Colab); tok proveren lokalno na CPU-u na mini-skupu (2 epohe)
-- [ ] **[ML]** Bazni trening `yolo11n` ili `yolov8n` u Colab-u (~30 epoha) da se proveri da tok radi; zabeležiti mAP50 u DESCRIPTION.md (pokreće Nikola: `train.ipynb` na Colab GPU-u, a ako Colab ne dodeli GPU, `train.py` na računaru sa AMD RX 6800 XT preko ROCm-a, vidi `backend/ml/README.md` §3C)
+- [x] **[ML]** Bazni trening `yolo11n` ili `yolov8n` u Colab-u (~30 epoha) da se proveri da tok radi; zabeležiti mAP50 u DESCRIPTION.md (pokreće Nikola: `train.ipynb` na Colab GPU-u, a ako Colab ne dodeli GPU, `train.py` na računaru sa AMD RX 6800 XT preko ROCm-a, vidi `backend/ml/README.md` §3C)
 - [x] `tools/simulate_trip.py`: ruta + trajanje → GPS 1 Hz ravnomerno duž rute (sa malim šumom), akcelerometar 50 Hz (gravitacija + šum + udari u `--hits` sekundama). Služi za razvoj pre nego što imamo snimke sa telefona, i kao rezerva
 - [x] `sample_data/routes/<ulica>.json`: bar jedna ruta kroz Niš (tačke sa OSM-a / geojson.io) → `bulevar-nemanjica.json` (1,94 km, OSRM nad OSM)
 - [x] Kratak razvojni video bilo kog puta (može i sa interneta, samo lokalno, ne u git) + simulirana telemetrija → `sample_data/trips/dev1/` za Sprint 2 (video sa Wikimedia Commons, CC BY-SA 4.0; izvor i komande u `sample_data/README.md`)
@@ -167,10 +167,10 @@ Cilj: vožnje snimamo telefonom preko browser-a, sa pravim GPS-om i akcelerometr
 ### Sprint 4 – Pravi model
 
 **BE**
-- [ ] **[ML]** Konačni trening, tj. dotreniranje unapred istreniranog YOLO-a (COCO težine) na izabranom podskupu RDD2022 (Colab GPU, 80–100 epoha, augmentacije po podrazumevanim postavkama Ultralytics-a)
+- [ ] **[ML]** Konačni trening, tj. dotreniranje unapred istreniranog YOLO-a (COCO težine) na izabranom podskupu RDD2022 (Colab GPU, 80–100 epoha, augmentacije po podrazumevanim postavkama Ultralytics-a) (notebook je podešen za E2: 100 epoha, `NAME = "e2-final"`, `RESUME` za nastavak posle prekida; ~6 h na Colab-u)
 - [ ] **[ML]** Evaluacija na test skupu: mAP50, mAP50-95, precision/recall po klasi, matrica konfuzije → DESCRIPTION.md
 - [ ] **[ML]** Test na naša 2 snimka: `tools.smoke` sa `DETECTOR=yolo` → TP/FP/FN, precision, recall naspram `ground_truth.json` → DESCRIPTION.md §8.2; izdvojiti primere grešaka (senke, šahtovi, zakrpe)
-- [ ] **[ML]** Podesiti `DETECTION_CONF` na našim snimcima (npr. 0,25 / 0,35 / 0,5) i zapisati kompromis precision–recall
+- [ ] **[ML]** Podesiti `DETECTION_CONF` na našim snimcima (npr. 0,25 / 0,35 / 0,5) i zapisati kompromis precision–recall (na test podeli RDD2022 urađeno za E1, podrazumevano spušteno na 0,25; ostaje provera na našim snimcima)
 - [ ] **[ML]** (opciono) Ako je recall za rupe slab: dodati javni pothole skup (Kaggle/Roboflow) u trening i uporediti pre/posle. Kadrovi iz naša 2 test snimka ne idu u trening
 - [x] `YoloDetector` u `services/detector.py`; `DETECTOR=yolo` radi end-to-end (provereno sa COCO `yolo11n.pt`, ista mreža; sa našim `best.pt` se samo zameni fajl)
 - [x] `POST /api/detect`

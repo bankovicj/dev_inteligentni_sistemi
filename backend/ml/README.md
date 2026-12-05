@@ -58,7 +58,7 @@ Opcije: `--countries`, `--max-images` (najviše slika sa oštećenjem po zemlji,
 
 Trening na CPU-u nije praktičan (jedna epoha punog skupa traje oko pola sata). Postoje tri mogućnosti:
 
-**A. Google Colab (besplatan GPU).** Otvoriti `train.ipynb` u Colab-u (*File → Upload notebook* ili *Open from GitHub*), izabrati GPU runtime i pokrenuti ćelije redom. Notebook sam preuzima RDD2022, priprema skup i čuva rezultate na Google Drive (`MyDrive/rupai/runs/<ime>`).
+**A. Google Colab (besplatan GPU).** Otvoriti `train.ipynb` u Colab-u (*File → Upload notebook* ili *Open from GitHub*), izabrati GPU runtime i pokrenuti ćelije redom. Notebook sam preuzima RDD2022, priprema skup i čuva rezultate na Google Drive (`MyDrive/rupai/runs/<ime>`). Na Colab GPU-u jedna epoha traje ~3,8 min (30 epoha ≈ 1 h 53 min), pa 100 epoha traje ~6 h. Ako se sesija prekine, u prvoj ćeliji postaviti `RESUME = True` i ponovo pokrenuti sve ćelije: trening se nastavlja od poslednje sačuvane epohe (`last.pt` na Drive-u).
 
 **B. Računar sa NVIDIA grafičkom karticom.** Ista komanda kao na Colab-u:
 ```bash
@@ -84,6 +84,8 @@ $PY ml/train.py --data ml/datasets/rdd2022-yolo/data.yaml --model yolo11n.pt --e
    ```
 3. Preuzimanje i priprema skupa po koracima 1 i 2, pa trening kao u B (`--device 0`). Ako trening pukne ili gubitak (`loss`) postane `nan`, ponoviti sa `--no-amp` (isključuje mešovitu preciznost).
 
+**Prekinut trening** (bilo koja opcija): ista komanda sa `--resume` nastavlja trening `--name` od poslednje epohe (`runs/<ime>/weights/last.pt`), sa istim podešavanjima, pa radi evaluaciju na test podeli kao i obično.
+
 Brza provera da ceo tok radi (i na CPU-u, ~15 s):
 ```bash
 $PY ml/prepare_rdd2022.py build --root ml/datasets/RDD2022 --out ml/datasets/rdd2022-mini --max-images 40
@@ -95,3 +97,5 @@ $PY ml/train.py --data ml/datasets/rdd2022-mini/data.yaml --epochs 2 --imgsz 320
 Posle treninga `runs/<ime>/` sadrži `weights/best.pt`, krive učenja (`results.png`), a `runs/<ime>-test/` matricu konfuzije na test podeli. `test_metrics.json` ima mAP50, mAP50-95, precision i recall, ukupno i po klasi, i vreme inferencije po slici.
 
 Konačni model se kopira u `backend/weights/best.pt` (`--export-to weights/best.pt`) i server ga koristi uz `DETECTOR=yolo`.
+
+`results/<ime>/` čuva rezultate eksperimenata u repou (bez težina i skupa): `test_metrics.json`, `results.csv` i `results.png` (krive učenja), matricu konfuzije i F1 krivu na test podeli, i `threshold_sweep.json` (precision i recall po klasi za pragove pouzdanosti 0,25 / 0,35 / 0,5, poklapanje okvira IoU ≥ 0,5). `weights/best.pt` je trenutno bazni model E1.
