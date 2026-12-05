@@ -9,11 +9,11 @@ import cv2
 import numpy as np
 from sqlmodel import Session, select
 
-from app.config import MIN_SPEED_MPS, settings
+from app.config import LOOKAHEAD_M, MIN_SPEED_MPS, PASS_RADIUS_M, settings
 from app.db import engine
 from app.models import Damage, DamageClass, DamageStatus, Detection, Trip, TripStatus
-from app.services.clustering import Cluster, assign, damage_group
-from app.services.damages import apply_place, make_report, refresh_damage
+from app.services.clustering import Cluster, assign, damage_group, looked_at
+from app.services.damages import ACTIVE_STATUSES, apply_place, make_report, refresh_damage
 from app.services.detector import get_detector
 from app.services.frames import draw_detection, fit_width, save_jpeg
 from app.services.fusion import locate_detection
@@ -73,6 +73,7 @@ def _run(session: Session, trip: Trip) -> None:
     duration = _video_duration_s(cap) or telemetry.gps[-1].t
     touched: set[int] = set()
     new_ids: set[int] = set()
+    looked: list[tuple[float, float]] = []  # where the camera looked, one point per processed frame
     frames = detections = confirmed = 0
     last_t = 0.0
     try:
@@ -82,6 +83,8 @@ def _run(session: Session, trip: Trip) -> None:
             if speed < MIN_SPEED_MPS:
                 continue
             frames += 1
+            lat, lon, _ = interpolate_gps(telemetry.gps, t + LOOKAHEAD_M / speed)
+            looked.append((lat, lon))
             for raw in detector.detect(frame, t):
                 if raw.confidence < settings.detection_conf:
                     continue
@@ -135,6 +138,8 @@ def _run(session: Session, trip: Trip) -> None:
             make_report(session, damage, auto=True)
             auto_reported += 1
 
+    _count_misses(session, looked, touched)
+
     trip.status = TripStatus.done
     trip.progress = 1.0
     trip.duration_s = round(max(duration, last_t), 2)
@@ -148,6 +153,17 @@ def _run(session: Session, trip: Trip) -> None:
     trip.error = None
     session.add(trip)
     session.commit()
+
+
+def _count_misses(session: Session, looked: list[tuple[float, float]], seen: set[int]) -> None:
+    """Damages this trip saw start over; active ones it looked at but did not see get one more miss."""
+    for damage_id in seen:
+        session.get(Damage, damage_id).missed_trips = 0
+    others = session.exec(select(Damage).where(Damage.status.in_(ACTIVE_STATUSES))).all()
+    others = {d.id: d for d in others if d.id not in seen}
+    for damage_id in looked_at(looked, [(d.id, d.lat, d.lon) for d in others.values()], PASS_RADIUS_M):
+        others[damage_id].missed_trips += 1
+        session.add(others[damage_id])
 
 
 def discard_trip_results(session: Session, trip_id: int) -> None:

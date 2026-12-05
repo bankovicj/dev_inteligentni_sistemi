@@ -5,6 +5,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, PlainSerializer
 
+from app.config import FIXED_SUGGEST_MISSES
 from app.models import (
     Damage,
     DamageClass,
@@ -24,6 +25,12 @@ def _iso_utc(dt: datetime) -> str:
 
 # Sent as "2026-12-05T10:00:00Z"
 UtcDatetime = Annotated[datetime, PlainSerializer(_iso_utc, return_type=str)]
+
+
+def fixed_suggested(damage: Damage) -> bool:
+    """Active damage that recent trips looked at and did not see: probably fixed."""
+    return damage.missed_trips >= FIXED_SUGGEST_MISSES and damage.status in (
+        DamageStatus.new, DamageStatus.reported, DamageStatus.in_repair)
 
 
 def media_url(path: str | None) -> str | None:
@@ -123,6 +130,8 @@ class DamageOut(BaseModel):
     district: str | None
     road_type: RoadType
     report_auto: bool
+    missed_trips: int
+    fixed_suggested: bool
     first_seen_at: UtcDatetime
     last_seen_at: UtcDatetime
     image_url: str | None
@@ -131,6 +140,7 @@ class DamageOut(BaseModel):
     def of(cls, damage: Damage, image_path: str | None) -> "DamageOut":
         data = damage.model_dump()
         data["image_url"] = media_url(image_path)
+        data["fixed_suggested"] = fixed_suggested(damage)
         return cls.model_validate(data)
 
 

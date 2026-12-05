@@ -97,6 +97,8 @@ class Damage(SQLModel, table=True):
     report_auto: bool = False
     updated_at: datetime = Field(default_factory=utcnow)
     confidence_sum: float = 0.0  # internal: weight of the centroid (sum of detection confidences)
+    # Consecutive trips (after the last detection) that looked at this place and did not see it
+    missed_trips: int = 0
 
 
 class Detection(SQLModel, table=True):

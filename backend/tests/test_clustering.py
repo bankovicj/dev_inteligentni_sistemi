@@ -67,3 +67,17 @@ def test_far_detection_opens_new_damage_and_nearest_cluster_wins():
 def test_dominant_class_by_count_then_confidence():
     assert dominant_class([("transverse_crack", 0.5), ("alligator_crack", 0.9), ("transverse_crack", 0.4)]) == "transverse_crack"
     assert dominant_class([("transverse_crack", 0.5), ("alligator_crack", 0.9)]) == "alligator_crack"
+
+
+def test_looked_at_finds_damages_near_any_camera_point():
+    from app.services.clustering import looked_at
+    points = [(43.32090 + i * 0.00005, 21.89580) for i in range(10)]  # 50 m of road, a point every 5.6 m
+    damages = [
+        ("on the road", 43.321125, 21.89580),       # between two points
+        ("8 m to the side", 43.32110, 21.89590),
+        ("15 m to the side", 43.32110, 21.89599),
+        ("past the end", 43.32160, 21.89580),       # 25 m after the last point
+        ("far away", 43.40000, 21.90000),
+    ]
+    assert looked_at(points, damages, 10.0) == {"on the road", "8 m to the side"}
+    assert looked_at([], damages, 10.0) == set() and looked_at(points, [], 10.0) == set()

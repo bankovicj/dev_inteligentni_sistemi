@@ -4,6 +4,8 @@ from collections import defaultdict
 
 from sqlmodel import Session, func, select
 
+from app.config import FIXED_SUGGEST_MISSES
+
 from app.models import (
     Damage,
     DamageClass,
@@ -39,6 +41,7 @@ def list_damages(
     min_severity: float | None = None,
     confirmed: bool | None = None,
     district: str | None = None,
+    fixed_suggested: bool | None = None,
     sort: str = "priority",
     limit: int = 500,
 ) -> list[Damage]:
@@ -51,6 +54,10 @@ def list_damages(
         q = q.where(Damage.confirmed == confirmed)
     if district:
         q = q.where(Damage.district == district)
+    if fixed_suggested is not None:
+        # the suggestion exists only for active damages
+        q = q.where((Damage.missed_trips >= FIXED_SUGGEST_MISSES) & Damage.status.in_(ACTIVE_STATUSES)
+                    if fixed_suggested else Damage.missed_trips < FIXED_SUGGEST_MISSES)
     q = q.order_by(SORT_COLUMNS[sort].desc(), Damage.id).limit(limit)
     return list(session.exec(q).all())
 

@@ -39,6 +39,7 @@ def list_damages(
     min_severity: float | None = Query(None, ge=0, le=100),
     confirmed: bool | None = None,
     district: str | None = None,
+    fixed_suggested: bool | None = Query(None, description="true: samo verovatno popravljena"),
     sort: Literal["priority", "severity", "last_seen"] = "priority",
     limit: int = Query(500, ge=1, le=5000),
     session: Session = Depends(get_session),
@@ -48,7 +49,8 @@ def list_damages(
         session,
         statuses=_parse_list(status, DamageStatus, "status"),
         classes=_parse_list(damage_class, DamageClass, "damage_class"),
-        min_severity=min_severity, confirmed=confirmed, district=district, sort=sort, limit=limit,
+        min_severity=min_severity, confirmed=confirmed, district=district, fixed_suggested=fixed_suggested,
+        sort=sort, limit=limit,
     )
     images = svc.image_paths(session, damages)
     return [DamageOut.of(d, images.get(d.id)) for d in damages]

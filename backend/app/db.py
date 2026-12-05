@@ -1,7 +1,7 @@
 from collections.abc import Iterator
 from pathlib import Path
 
-from sqlalchemy import event
+from sqlalchemy import event, inspect
 from sqlmodel import Session, SQLModel, create_engine
 
 from app.config import settings
@@ -34,6 +34,19 @@ def create_db() -> None:
     for sub in ("uploads", "frames"):
         (settings.data_dir / sub).mkdir(parents=True, exist_ok=True)
     SQLModel.metadata.create_all(engine)
+    _check_columns()
+
+
+def _check_columns() -> None:
+    """A database from an older version lacks new columns; say how to fix it instead of failing later."""
+    db = inspect(engine)
+    for table in SQLModel.metadata.sorted_tables:
+        missing = {c.name for c in table.columns} - {c["name"] for c in db.get_columns(table.name)}
+        if missing:
+            raise RuntimeError(
+                f"Baza je iz starije verzije (tabeli '{table.name}' fale kolone: {', '.join(sorted(missing))}). "
+                "Pokrenite: python -m tools.seed --reset (briše demo i test podatke i pravi novu bazu)"
+            )
 
 
 def get_session() -> Iterator[Session]:

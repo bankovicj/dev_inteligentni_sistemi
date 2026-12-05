@@ -3,7 +3,7 @@
 > **Ovo je ugovor između BE i FE.** Ko menja endpoint, polje, enum, format telemetrije ili env promenljivu, prvo menja ovaj fajl, pa onda kod, i upisuje red u [Changelog ugovora](#11-changelog-ugovora).
 > Ako se kod i ovaj dokument razlikuju, to je bag i ispravlja se odmah.
 
-**Verzija ugovora:** `0.3.7` (nacrt; implementirano: health, stats, oštećenja i prijave, vožnje, detekcija na slici)
+**Verzija ugovora:** `0.4.0` (nacrt; implementirano: health, stats, oštećenja i prijave, vožnje, detekcija na slici)
 
 Oznake statusa za svaki endpoint: 🟡 planirano · 🔵 u izradi · 🟢 implementirano i testirano · ⚪ opciono (ako ostane vremena)
 
@@ -100,7 +100,8 @@ Koraci u `services/pipeline.py::process_trip` (svaki korak je čista funkcija iz
 8. **Bodovanje** (`scoring.severity`, `scoring.priority`): ponovo se računa za svako dodirnuto `Damage`, po formulama iz [§8](#8-ai-logika-i-parametri).
 9. **Automatska prijava** (`reports.should_auto_report`, `reports.build_report`): za svako dodirnuto `Damage` u statusu `new` koje ispunjava uslove iz [§8.6](#86-prijave-nadležnima) pravi se tekst prijave, status prelazi u `reported`, a `report_auto = true`.
 10. **Isečak kadra**: kadar sa nacrtanim bbox-om čuva se kao `data/frames/{detection_id}.jpg`. `Damage.best_detection_id` pokazuje na detekciju sa najvećim `confidence × area_ratio`.
-11. `Trip.status = done` i upis statistike (uključujući `auto_reported_count`). Ako bilo koji korak pukne: `status = failed`, a `error` dobija poruku.
+11. **Promašaji** (`clustering.looked_at`): mesta u koja je kamera gledala (za svaki obrađen kadar tačka `LOOKAHEAD_M` ispred vozila) porede se sa poznatim aktivnim oštećenjima (`new`, `reported`, `in_repair`) koja ova vožnja nije videla. Oštećenje na ≤ `PASS_RADIUS_M` od neke takve tačke dobija `missed_trips += 1`; oštećenje koje je vožnja videla dobija `missed_trips = 0`. Sa `missed_trips ≥ FIXED_SUGGEST_MISSES` oštećenje je `fixed_suggested` („verovatno popravljeno“). Status se **ne** menja sam, odluka je na dispečeru.
+12. `Trip.status = done` i upis statistike (uključujući `auto_reported_count`). Ako bilo koji korak pukne: `status = failed`, a `error` dobija poruku.
 
 ---
 
@@ -322,6 +323,7 @@ Nije deo API-ja. Koristi ga samo `tools/smoke.py` za merenje tačnosti na našim
 | report_auto | bool | `true` ako je prijavu napravio sistem po pravilu, `false` ako ju je pokrenuo korisnik |
 | updated_at | datetime | |
 | confidence_sum | float | interno (ne ide u API): težina centroida pri klasterovanju, zbir `confidence` detekcija |
+| missed_trips | int | uzastopne vožnje (posle poslednje detekcije) čija je kamera gledala u to mesto, a model ga nije video (§2, korak 11) |
 
 ---
 
@@ -370,6 +372,8 @@ Nije deo API-ja. Koristi ga samo `tools/smoke.py` za merenje tačnosti na našim
   "district": "Medijana",
   "road_type": "secondary",
   "report_auto": true,
+  "missed_trips": 0,
+  "fixed_suggested": false,
   "first_seen_at": "2026-12-01T09:12:44Z",
   "last_seen_at": "2026-12-05T10:01:03Z",
   "image_url": "/media/frames/88.jpg"
@@ -448,6 +452,7 @@ Ako server bude ponovo pokrenut dok je vožnja u obradi, pri startu ona dobija `
 | `min_severity` | `35` | `severity_score ≥` |
 | `confirmed` | `true` | samo potvrđena udarom |
 | `district` | `Palilula` | tačno poklapanje |
+| `fixed_suggested` | `true` | samo „verovatno popravljena“ (`missed_trips ≥ FIXED_SUGGEST_MISSES`, status aktivan) |
 | `sort` | `priority` | `priority` (podr.) \| `severity` \| `last_seen` |
 | `limit` | `200` | podr. 500, najviše 5000 |
 
@@ -563,6 +568,17 @@ Tip puta je zamena za prometnost ulice, jer stvarni podaci o saobraćaju nisu do
 | `CLUSTER_RADIUS_M` | `10.0` | max. rastojanje detekcije od centroida |
 
 Algoritam: inkrementalno pohlepno dodeljivanje najbližem centroidu iste grupe (§2, korak 6). Zašto nije DBSCAN, objašnjeno je u DESCRIPTION.md.
+
+### 8.5a Predlog „popravljeno“
+
+| Parametar | Početna vrednost | Opis |
+|---|---|---|
+| `PASS_RADIUS_M` | `10.0` | koliko blizu mesta u koje je kamera gledala mora biti oštećenje da bi se vožnja računala kao prolazak |
+| `FIXED_SUGGEST_MISSES` | `2` | posle koliko uzastopnih promašaja je oštećenje „verovatno popravljeno“ |
+
+`fixed_suggested` u `DamageOut` je izvedeno polje: `missed_trips ≥ FIXED_SUGGEST_MISSES` i status je `new`, `reported` ili `in_repair`. Jedan promašaj nije dovoljan, jer model propusti i stvarna oštećenja (senka, drugi ugao, auto ispred). FE može da prikaže oznaku „verovatno popravljeno“ i filter; dispečer potvrđuje sa `PATCH` → `fixed`.
+
+Baza napravljena pre verzije 0.4.0 nema kolonu `missed_trips`: server tada ne startuje i poruka kaže da se pokrene `python -m tools.seed --reset` (podaci su demo i test podaci).
 
 ### 8.6 Prijave nadležnima
 
@@ -687,3 +703,4 @@ Stranica za telefon u držaču na šoferšajbni. Otvara se preko ngrok HTTPS lin
 | 2026-12-05 | 0.3.5 | Nikola (+AI) | Vožnje implementirane; precizirane greške `POST /api/trips` (400 za tip videa, 413 i za telemetriju > 50 MB), poruke za `409`, vožnje prekinute restartom servera prelaze u `failed`, klasterovanje ne pripaja oštećenjima u statusu `fixed`. Polja nepromenjena |
 | 2026-12-05 | 0.3.6 | Nikola (+AI) | `POST /api/detect` implementiran: greške `400`/`413`, ponašanje u `mock` režimu, `bbox` kao u `DetectionOut`. `DETECTOR=yolo` traži `requirements-yolo.txt` i `MODEL_PATH`; bez modela server ne startuje (jasna poruka), umesto da vožnje padaju jedna po jedna. Polja nepromenjena |
 | 2026-12-05 | 0.3.7 | Nikola (+AI) | Geokodiranje, automatska i ručna prijava implementirani; precizirano: kako se iz Nominatim odgovora čitaju ulica, opština i tip puta (§2, korak 7), množina, lokalno vreme i format brojeva u šablonu prijave (§8.6), poruka za `409` na `/report`. Seed pravi prijave za demo oštećenja (pravilo → automatska; status `reported` → ručna). Polja nepromenjena |
+| 2026-12-05 | 0.4.0 | Nikola (+AI) | Opciona stavka „detekcija popravljeno“: novo polje `Damage.missed_trips`, u `DamageOut` nova polja `missed_trips` i `fixed_suggested`, filter `fixed_suggested` u `GET /api/damages`, korak 11 u obradi (§2), parametri u §8.5a. Status se ne menja automatski. Stara baza → poruka da se pokrene `seed --reset` |
