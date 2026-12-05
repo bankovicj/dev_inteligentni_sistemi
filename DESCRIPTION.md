@@ -109,7 +109,11 @@ Spisak svih zavisnosti sa jednom rečenicom „zašto“ dopisuje se ovde kad se
 
 | Paket | Zašto |
 |---|---|
-| _(popunjava se tokom razvoja)_ | |
+| `fastapi` | Web okvir za REST API; validacija ulaza i automatska dokumentacija (`/docs`) |
+| `uvicorn` | ASGI server koji pokreće FastAPI aplikaciju |
+| `pydantic-settings` | Čita podešavanja iz env promenljivih i `backend/.env` u tipizovan objekat, pa su svi parametri na jednom mestu |
+| `pytest` | Testovi backend-a i AI logike |
+| `httpx2` | Potreban FastAPI/Starlette `TestClient`-u za testove API-ja (nova Starlette verzija ga traži umesto starog `httpx`) |
 
 ---
 
@@ -309,3 +313,4 @@ _(Ispitanici, scenario, rezultati zadataka, SUS skor, citati iz otvorenih odgovo
 | 05.12.2026. | Jovan (+AI) | Postavka sa dva laptopa (BE na jednom, FE + ngrok na drugom), `BACKEND_URL` za Vite proxy (ugovor v0.3.1) | dopuna O10 |
 | 05.12.2026. | Jovan (+AI) | Pravila za kratke izveštaje po fazama (`reports/faza-N.md`, 2–4 strane, na zahtev) u AGENTS.md §10 | |
 | 05.12.2026. | Jovan (+AI) | Razvojni vs. finalni repo: `.gitattributes` (export-ignore za razvojne fajlove), tagovi po sprintu/fazi, README pisan za finalni repo | AGENTS.md §8.1 |
+| 05.12.2026. | Nikola (+AI) | Kostur backend-a: FastAPI, `GET /api/health`, podešavanja iz `.env`, `.gitignore`, prvi test | Faza 2, BE |

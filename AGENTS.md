@@ -75,6 +75,7 @@ U PowerShell-u se `$PY` zamenjuje sa `.venv\Scripts\python`. Venv nije potrebno 
 ### 4.1 Preduslovi
 - Python **3.11+** (`python --version` / `python3 --version`), Node.js **20+** (`node --version`), git.
 - Linux (Debian/Ubuntu): `sudo apt install python3-venv` ako `python3 -m venv` javi grešku. OpenCV iz pip-a (`opencv-python-headless`) ne traži sistemske biblioteke.
+  Bez `sudo`, ili kad je sistemski Python noviji od onog koji podržava PyTorch: `uv venv --python 3.12 --seed .venv` pravi isti `.venv` ([uv](https://docs.astral.sh/uv/) sam preuzme Python 3.12).
 - Bez GPU-a: sve radi na CPU-u. Za pravi model treba `backend/weights/best.pt`, a bez njega se koristi `DETECTOR=mock`.
 - Snimci vožnji se nalaze u `sample_data/trips/<ime>/` (video nije u git-u, vidi [§7](#7-ml-deo-i-test-snimci)).
 - Za snimanje telefonom: nalog na ngrok-u i instaliran `ngrok` ([§4.5](#45-snimanje-telefonom-preko-ngrok-a)).

@@ -48,7 +48,7 @@ Plan prati faze iz zadatka predmeta (*Inteligentni sistemi 2026/27 – Projekat,
 - [ ] Šta MVP **ne** radi (van opsega): nativna mobilna aplikacija (snimamo preko browser-a), detekcija u realnom vremenu na telefonu, nalozi korisnika, slanje prijava i integracija sa gradskim sistemima, LLM asistent (dalji rad)
 
 ### BE
-- [ ] Inicijalizacija `backend/`: `requirements.txt`, FastAPI „hello“, `GET /api/health`, `.env.example`, `.gitignore`
+- [x] Inicijalizacija `backend/`: `requirements.txt`, FastAPI „hello“, `GET /api/health`, `.env.example`, `.gitignore`
 - [ ] Prvi nacrt modela podataka i API-ja dogovoren i upisan u ARCHITECTURE.md (verzija 0.1.0 ✔ postoji, proći zajedno)
 
 ### FE
