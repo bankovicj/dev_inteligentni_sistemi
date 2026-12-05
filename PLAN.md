@@ -23,7 +23,7 @@ Plan prati faze iz zadatka predmeta (*Inteligentni sistemi 2026/27 – Projekat,
 | 1. Inicijalna faza | Tim, naslov, akronim, opis | 16.11.2026. | – | ✅ predato |
 | 2. Definisanje problema | Izveštaj: korisnici, osnovne i AI funkcionalnosti | _TBD_ | ~1 nedelja | 📝 izveštaj spreman ([reports/faza-2.md](reports/faza-2.md)), čeka pregled tima i predaju |
 | 3. Tehnologije i skupovi podataka | Korigovani izveštaj + tehnologije + dataset-ovi | _TBD_ | ~1–2 nedelje | 📝 izveštaj spreman ([reports/faza-3.md](reports/faza-3.md)), čeka pregled tima i predaju; bazni trening (E1) još nije urađen |
-| 4. Razvoj MVP-a i dorade | Prezentacija MVP-a, korekcije, konačna verzija | _TBD_ | ~6–8 nedelja | ⬜ |
+| 4. Razvoj MVP-a i dorade | Prezentacija MVP-a, korekcije, konačna verzija | _TBD_ | ~6–8 nedelja | 📝 radna verzija izveštaja ([reports/faza-4.md](reports/faza-4.md)); polja ⚠ čekaju konačni model (§8.1), naše snimke (§8.2) i prezentaciju (§10) |
 | 5. Testiranje kod korisnika | Prezentacija potencijalnim korisnicima | _TBD_ | ~1–2 nedelje | ⬜ |
 
 ---

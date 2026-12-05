@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#1f2933">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#52606d"/>
+    </marker>
+  </defs>
+  <rect width="960" height="400" fill="#ffffff"/>
+
+  <!-- Top row: phone, web app, server -->
+  <rect x="20" y="20" width="230" height="80" rx="8" fill="#ffffff" stroke="#1f2933" stroke-width="1.5"/>
+  <text x="135" y="46" text-anchor="middle" font-weight="700">Telefon u vozilu</text>
+  <text x="135" y="66" text-anchor="middle">video + GPS + akcelerometar</text>
+  <text x="135" y="84" text-anchor="middle" fill="#616e7c" font-size="12">veb stranica, bez instalacije</text>
+
+  <rect x="340" y="20" width="280" height="80" rx="8" fill="#ffffff" stroke="#1f2933" stroke-width="1.5"/>
+  <text x="480" y="46" text-anchor="middle" font-weight="700">Veb aplikacija (React)</text>
+  <text x="480" y="66" text-anchor="middle">snimanje · otpremanje · mapa</text>
+  <text x="480" y="84" text-anchor="middle">lista prioriteta · prijave</text>
+
+  <rect x="710" y="20" width="230" height="80" rx="8" fill="#ffffff" stroke="#1f2933" stroke-width="1.5"/>
+  <text x="825" y="46" text-anchor="middle" font-weight="700">Server (Python, FastAPI)</text>
+  <text x="825" y="66" text-anchor="middle">REST API</text>
+  <text x="825" y="84" text-anchor="middle">obrada vožnje u pozadini</text>
+
+  <line x1="250" y1="60" x2="336" y2="60" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="293" y="52" text-anchor="middle" font-size="11" fill="#616e7c">HTTPS</text>
+  <line x1="624" y1="60" x2="706" y2="60" stroke="#52606d" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="665" y="52" text-anchor="middle" font-size="11" fill="#616e7c">JSON</text>
+
+  <!-- Pipeline container -->
+  <rect x="20" y="150" width="920" height="160" rx="10" fill="#f5f7fa" stroke="#cbd2d9"/>
+  <text x="36" y="174" font-weight="700">Obrada jedne vožnje na serveru</text>
+
+  <line x1="770" y1="100" x2="770" y2="146" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="764" y="128" text-anchor="end" font-size="11" fill="#616e7c">video + telemetrija</text>
+  <line x1="879" y1="196" x2="879" y2="104" stroke="#52606d" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+  <text x="886" y="128" font-size="11" fill="#616e7c">rezultati</text>
+
+  <!-- Steps: x = 33 + i * 114, width 96 -->
+  <g text-anchor="middle">
+    <rect x="33" y="200" width="96" height="80" rx="6" fill="#ffffff" stroke="#9aa5b1"/>
+    <text x="81" y="232" font-weight="600">Kadrovi</text>
+    <text x="81" y="252" font-size="12">2 u sekundi</text>
+
+    <rect x="147" y="200" width="96" height="80" rx="6" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.5"/>
+    <text x="195" y="232" font-weight="600">Detekcija</text>
+    <text x="195" y="252" font-size="12">YOLO (CNN)</text>
+
+    <rect x="261" y="200" width="96" height="80" rx="6" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.5"/>
+    <text x="309" y="226" font-weight="600">Fuzija</text>
+    <text x="309" y="246" font-size="12">kamera + udar</text>
+    <text x="309" y="262" font-size="12">+ GPS</text>
+
+    <rect x="375" y="200" width="96" height="80" rx="6" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.5"/>
+    <text x="423" y="226" font-weight="600">Spajanje</text>
+    <text x="423" y="246" font-size="12">isto mesto</text>
+    <text x="423" y="262" font-size="12">do 10 m</text>
+
+    <rect x="489" y="200" width="96" height="80" rx="6" fill="#ffffff" stroke="#9aa5b1"/>
+    <text x="537" y="226" font-weight="600">Ulica, opština</text>
+    <text x="537" y="246" font-size="12">tip puta</text>
+    <text x="537" y="262" font-size="12">(OpenStreetMap)</text>
+
+    <rect x="603" y="200" width="96" height="80" rx="6" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.5"/>
+    <text x="651" y="226" font-weight="600">Ozbiljnost</text>
+    <text x="651" y="246" font-size="12">i prioritet</text>
+    <text x="651" y="262" font-size="12">(pravila)</text>
+
+    <rect x="717" y="200" width="96" height="80" rx="6" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.5"/>
+    <text x="765" y="226" font-weight="600">Auto-prijava</text>
+    <text x="765" y="246" font-size="12">pravilo</text>
+    <text x="765" y="262" font-size="12">+ šablon</text>
+
+    <rect x="831" y="200" width="96" height="80" rx="6" fill="#ffffff" stroke="#9aa5b1"/>
+    <text x="879" y="232" font-weight="600">Baza</text>
+    <text x="879" y="252" font-size="12">SQLite</text>
+  </g>
+  <g stroke="#52606d" stroke-width="1.5" marker-end="url(#a)">
+    <line x1="129" y1="240" x2="145" y2="240"/>
+    <line x1="243" y1="240" x2="259" y2="240"/>
+    <line x1="357" y1="240" x2="373" y2="240"/>
+    <line x1="471" y1="240" x2="487" y2="240"/>
+    <line x1="585" y1="240" x2="601" y2="240"/>
+    <line x1="699" y1="240" x2="715" y2="240"/>
+    <line x1="813" y1="240" x2="829" y2="240"/>
+  </g>
+
+  <!-- Legend -->
+  <rect x="20" y="340" width="16" height="16" rx="3" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.5"/>
+  <text x="44" y="353">AI komponente</text>
+  <rect x="170" y="340" width="16" height="16" rx="3" fill="#ffffff" stroke="#9aa5b1"/>
+  <text x="194" y="353">obična obrada</text>
+  <text x="330" y="353" fill="#616e7c" font-size="12">Bez GPU-a i interneta: detektor i geokodiranje imaju zamenski režim za razvoj i demo.</text>
+</svg>
