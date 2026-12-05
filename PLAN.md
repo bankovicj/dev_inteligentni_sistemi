@@ -101,12 +101,12 @@ Razvoj je podeljen u 6 sprintova po ~1–1,5 nedelju. ML trening (Nikola) teče 
 - [ ] `tests/test_api.py`: smoke testovi gornjih endpointa
 
 **FE**
-- [ ] `api/client.ts` + `hooks/useFetch.ts`
-- [ ] `MapPage`: markeri obojeni po `severity_level`, popup (klasa, ozbiljnost, ulica, link na detalj)
-- [ ] Bočna lista „Prioriteti“ (sortirano po `priority_score`), klik centrira mapu
-- [ ] Filteri: klasa, min. ozbiljnost, status, samo potvrđeno
-- [ ] Kartice sa statistikom (`/api/stats`)
-- [ ] `labels.ts`: srpski nazivi enum vrednosti; `SeverityBadge`, `StatusBadge`
+- [x] `api/client.ts` + `hooks/useFetch.ts`
+- [x] `MapPage`: markeri obojeni po `severity_level`, popup (klasa, ozbiljnost, ulica, link na detalj)
+- [x] Bočna lista „Prioriteti“ (sortirano po `priority_score`), klik centrira mapu
+- [x] Filteri: klasa, min. ozbiljnost, status, samo potvrđeno
+- [x] Kartice sa statistikom (`/api/stats`)
+- [x] `labels.ts`: srpski nazivi enum vrednosti; `SeverityBadge`, `StatusBadge`
 
 **Demo:** mapa Niša sa seed oštećenjima, filteri rade.
 

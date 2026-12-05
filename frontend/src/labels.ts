@@ -1,0 +1,65 @@
+// Serbian (Latin) labels and colors for API enum values.
+import type { DamageClass, DamageGroup, DamageStatus, RoadType, SeverityLevel, TripStatus } from './api/types'
+
+export const DAMAGE_CLASS_LABEL: Record<DamageClass, string> = {
+  pothole: 'udarna rupa',
+  longitudinal_crack: 'uzdužna pukotina',
+  transverse_crack: 'poprečna pukotina',
+  alligator_crack: 'mrežasta pukotina',
+}
+
+export const DAMAGE_GROUP_LABEL: Record<DamageGroup, string> = {
+  pothole: 'rupa',
+  crack: 'pukotina',
+}
+
+export const SEVERITY_LABEL: Record<SeverityLevel, string> = {
+  low: 'niska',
+  medium: 'srednja',
+  high: 'visoka',
+}
+
+export const SEVERITY_COLOR: Record<SeverityLevel, string> = {
+  low: '#2e7d32',
+  medium: '#ef6c00',
+  high: '#c62828',
+}
+
+export const DAMAGE_STATUS_LABEL: Record<DamageStatus, string> = {
+  new: 'novo',
+  reported: 'prijavljeno',
+  in_repair: 'u popravci',
+  fixed: 'popravljeno',
+  rejected: 'odbačeno',
+}
+
+export const DAMAGE_STATUS_COLOR: Record<DamageStatus, string> = {
+  new: '#52606d',
+  reported: '#1565c0',
+  in_repair: '#6a1b9a',
+  fixed: '#2e7d32',
+  rejected: '#9aa5b1',
+}
+
+export const TRIP_STATUS_LABEL: Record<TripStatus, string> = {
+  processing: 'u obradi',
+  done: 'obrađeno',
+  failed: 'greška',
+}
+
+export const ROAD_TYPE_LABEL: Record<RoadType, string> = {
+  primary: 'primarni put',
+  secondary: 'sekundarni put',
+  tertiary: 'tercijarni put',
+  residential: 'stambena ulica',
+  other: 'ostalo',
+  unknown: 'nepoznato',
+}
+
+export function damageGroup(damageClass: DamageClass): DamageGroup {
+  return damageClass === 'pothole' ? 'pothole' : 'crack'
+}
+
+export function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
