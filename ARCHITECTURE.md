@@ -3,7 +3,7 @@
 > **Ovo je ugovor između BE i FE.** Ko menja endpoint, polje, enum, format telemetrije ili env promenljivu, prvo menja ovaj fajl, pa onda kod, i upisuje red u [Changelog ugovora](#11-changelog-ugovora).
 > Ako se kod i ovaj dokument razlikuju, to je bag i ispravlja se odmah.
 
-**Verzija ugovora:** `0.3.1` (nacrt; implementirano: `GET /api/health`)
+**Verzija ugovora:** `0.3.2` (nacrt; implementirano: `GET /api/health`)
 
 Oznake statusa za svaki endpoint: 🟡 planirano · 🔵 u izradi · 🟢 implementirano i testirano · ⚪ opciono (ako ostane vremena)
 
@@ -130,7 +130,7 @@ backend/
   tools/
     seed.py              puni bazu demo oštećenjima po Nišu (za FE razvoj); --reset briše data/
     smoke.py             otpremi vožnju iz sample_data, sačeka obradu, ispiše rezultat + precision/recall (§5.1)
-    simulate_trip.py     generiše telemetry.json duž rute: --route, --duration, --hits (sekunde prelaska preko rupa)
+    simulate_trip.py     generiše telemetry.json duž rute: --route, --duration, --hits (sekunde prelaska preko rupa), --speed (vozi samo početni deo rute)
     export_trip.py       kopira vožnju iz baze (video + telemetrija) u sample_data/trips/<ime> da postane test vožnja
   ml/
     README.md            kako se trenira i evaluira
@@ -668,3 +668,4 @@ Stranica za telefon u držaču na šoferšajbni. Otvara se preko ngrok HTTPS lin
 | 2026-12-05 | 0.2.1 | Jovan (+AI) | Test vožnje su naši snimci iz Niša: dodat `ground_truth.json` (§5.1), alati `smoke.py` i `import_sensor_logger.py`, opcije za `simulate_trip.py`. API nepromenjen |
 | 2026-12-05 | 0.3.0 | Jovan (+AI) | Snimanje telefonom: FE stranica `/record` (PWA, preko ngrok-a, §10.1); `POST /api/trips` prima i `.webm`, limit 300 MB; `source` je `phone` \| `simulator` (uklonjen `sensor_logger` i `import_sensor_logger.py`); novi alat `export_trip.py`; vreme kadra se čita iz videa (VFR) |
 | 2026-12-05 | 0.3.1 | Jovan (+AI) | FE i BE mogu biti na različitim laptopima: FE env `BACKEND_URL` za Vite proxy (umesto `VITE_API_BASE`); BE se za to pokreće sa `--host 0.0.0.0` (AGENTS.md §4.6). API nepromenjen |
+| 2026-12-05 | 0.3.2 | Nikola (+AI) | `simulate_trip.py` dobio `--speed` (konstantna brzina, vozi se samo početni deo rute), jer je ruta cela ulica, a video kratak. Format telemetrije i API nepromenjeni |

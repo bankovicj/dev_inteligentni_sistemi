@@ -1,0 +1,10 @@
+{
+  "video": "video.mp4",
+  "annotator": "simulacija",
+  "damages": [
+    { "id": "r1", "damage_class": "pothole", "t_from": 7.0, "t_to": 8.8, "note": "simulirani udar u 9,0 s; na snimku nema stvarne rupe" },
+    { "id": "r2", "damage_class": "pothole", "t_from": 19.5, "t_to": 21.3, "note": "simulirani udar u 21,5 s; na snimku nema stvarne rupe" },
+    { "id": "r3", "damage_class": "pothole", "t_from": 32.0, "t_to": 33.8, "note": "simulirani udar u 34,0 s; na snimku nema stvarne rupe" },
+    { "id": "r4", "damage_class": "pothole", "t_from": 45.5, "t_to": 47.3, "note": "simulirani udar u 47,5 s; na snimku nema stvarne rupe" }
+  ]
+}
