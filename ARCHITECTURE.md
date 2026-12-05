@@ -129,6 +129,7 @@ backend/
       pipeline.py        process_trip, sample_frames
   tools/
     seed.py              puni bazu demo oštećenjima po Nišu (za FE razvoj); --reset prazni bazu, uploads/ i frames/
+    seed_route.json      ruta kroz ulice iz seed-a (OSRM); demo vožnje voze njene delove i dobijaju telemetriju (rutu na mapi)
     smoke.py             otpremi vožnju iz sample_data, sačeka obradu, ispiše rezultat + precision/recall (§5.1)
     simulate_trip.py     generiše telemetry.json duž rute: --route, --duration, --hits (sekunde prelaska preko rupa), --speed (vozi samo početni deo rute)
     export_trip.py       kopira vožnju iz baze (video + telemetrija) u sample_data/trips/<ime> da postane test vožnja

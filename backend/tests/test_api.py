@@ -244,3 +244,21 @@ def test_seed_reported_damages_have_report_texts(client):
         assert client.get(f"/api/damages/{d['id']}").json()["report"]["text"].startswith("Predmet:")
     auto = sum(t["auto_reported_count"] for t in client.get("/api/trips").json())
     assert auto == sum(d["report_auto"] for d in reported)
+
+
+def test_seed_trips_have_routes_and_detections_lie_on_them(client):
+    from app.services.clustering import haversine_m
+    seed(count=40, seed_value=1)
+    for trip in client.get("/api/trips").json():
+        detail = client.get(f"/api/trips/{trip['id']}").json()
+        route = detail["route"]
+        assert len(route) > 100
+        assert abs(sum(haversine_m(*a, *b) for a, b in zip(route, route[1:])) - trip["distance_m"]) < 0.05 * trip["distance_m"]  # thinned route cuts corners
+        dets = client.get(f"/api/trips/{trip['id']}/detections").json()
+        assert len(dets) == trip["detections_count"]
+        for d in dets:
+            assert 0 <= d["t"] <= trip["duration_s"]
+            # where the car was at time t (the route is thinned evenly in time); it reaches the damage ~1 s later
+            i = round(d["t"] / trip["duration_s"] * (len(route) - 1))
+            nearest = min(haversine_m(d["lat"], d["lon"], *p) for p in route[max(0, i - 2):i + 3])
+            assert nearest < 70, (trip["name"], d)

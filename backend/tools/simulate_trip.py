@@ -30,14 +30,15 @@ HIT_DECAY_S = 0.08
 HIT_LENGTH_S = 0.5
 
 
-def _cumulative_m(route: list[list[float]]) -> list[float]:
+def cumulative_m(route: list[list[float]]) -> list[float]:
+    """Distance (m) from the route start to each route point."""
     dist = [0.0]
     for (lat1, lon1), (lat2, lon2) in zip(route, route[1:]):
         dist.append(dist[-1] + haversine_m(lat1, lon1, lat2, lon2))
     return dist
 
 
-def _point_at(route: list[list[float]], cum: list[float], s: float) -> tuple[float, float]:
+def point_at(route: list[list[float]], cum: list[float], s: float) -> tuple[float, float]:
     """Point at distance s (m) from the route start, linearly interpolated."""
     s = min(max(s, 0.0), cum[-1])
     i = min(bisect.bisect_right(cum, s), len(route) - 1)
@@ -83,7 +84,7 @@ def simulate(
 
     rng = random.Random(seed)
     started_at = started_at or datetime.now(timezone.utc).replace(microsecond=0)
-    cum = _cumulative_m(route)
+    cum = cumulative_m(route)
     speed = speed_mps if speed_mps is not None else cum[-1] / duration_s
     if speed <= 0 or speed * duration_s > cum[-1] + 1e-6:
         raise ValueError(f"Route is {cum[-1]:.0f} m long, too short for {duration_s:.0f} s at {speed:.1f} m/s")
@@ -91,7 +92,7 @@ def simulate(
     gps = []
     for i in range(int(duration_s * gps_hz) + 1):
         t = i / gps_hz
-        lat, lon = _point_at(route, cum, speed * t)
+        lat, lon = point_at(route, cum, speed * t)
         lat += rng.gauss(0, gps_noise_m) / METERS_PER_DEG_LAT
         lon += rng.gauss(0, gps_noise_m) / (METERS_PER_DEG_LAT * math.cos(math.radians(lat)))
         gps.append({
@@ -147,7 +148,7 @@ def main() -> None:
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(telemetry, separators=(",", ":")), encoding="utf-8")
-    speed = args.speed or _cumulative_m(route)[-1] / args.duration
+    speed = args.speed or cumulative_m(route)[-1] / args.duration
     print(
         f"{args.out}: {len(telemetry['gps'])} GPS, {len(telemetry['accel'])} accel, "
         f"{len(hits)} hits, {speed * args.duration:.0f} m at {speed:.1f} m/s"
