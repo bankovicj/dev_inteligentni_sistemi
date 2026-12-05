@@ -139,8 +139,8 @@ Razvoj je podeljen u 6 sprintova po ~1–1,5 nedelju. ML trening (Nikola) teče 
 Cilj: vožnje snimamo telefonom preko browser-a, sa pravim GPS-om i akcelerometrom, i od njih pravimo test skup. Detalji su u ARCHITECTURE.md §10.1 i AGENTS.md §4.5.
 
 **BE**
-- [ ] `POST /api/trips` prima i `.webm`; vreme kadra se čita iz videa (`CAP_PROP_POS_MSEC`), a test pokriva snimak promenljivog FPS-a
-- [ ] `tools/export_trip.py <trip_id> <folder>`: vožnja iz baze → `sample_data/trips/<ime>/`
+- [x] `POST /api/trips` prima i `.webm`; vreme kadra se čita iz videa (`CAP_PROP_POS_MSEC`), a test pokriva snimak promenljivog FPS-a (lažni capture sa nepravilnim vremenima kadrova + pravi webm/VP8 kroz ceo tok; pravi snimak sa telefona tek treba proveriti)
+- [x] `tools/export_trip.py <trip_id> <folder>`: vožnja iz baze → `sample_data/trips/<ime>/`
 - [ ] Proći ngrok uputstvo (AGENTS.md §4.5) na Windows-u i Linux-u i ispraviti ga gde ne odgovara
 - [ ] Probati postavku sa dva laptopa (AGENTS.md §4.6): BE na jačem laptopu (`--host 0.0.0.0`), FE + ngrok na drugom; prvo varijanta A (ista mreža / hotspot)
 

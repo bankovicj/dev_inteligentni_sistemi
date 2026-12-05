@@ -18,19 +18,8 @@ HITS = [6.0, 14.0]
 START = datetime(2026, 12, 5, 10, 0, tzinfo=timezone.utc)
 
 
-def make_video(path: Path, seconds: float = 20, fps: float = 10, size=(320, 180), fourcc="mp4v") -> Path:
-    out = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*fourcc), fps, size)
-    assert out.isOpened(), f"cannot write {fourcc}"
-    for i in range(int(seconds * fps)):
-        frame = np.full((size[1], size[0], 3), 90, np.uint8)
-        cv2.putText(frame, str(i), (10, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 2)
-        out.write(frame)
-    out.release()
-    return path
-
-
 @pytest.fixture(scope="module")
-def video(tmp_path_factory) -> Path:
+def video(tmp_path_factory, make_video) -> Path:
     return make_video(tmp_path_factory.mktemp("video") / "video.mp4")
 
 

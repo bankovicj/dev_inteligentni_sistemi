@@ -13,6 +13,8 @@ os.environ.update({
     "GEOCODER": "none",
 })
 
+import cv2  # noqa: E402
+import numpy as np  # noqa: E402
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlmodel import Session, SQLModel  # noqa: E402
@@ -34,6 +36,23 @@ def clean_db():
         shutil.rmtree(_DATA / sub, ignore_errors=True)
     create_db()
     yield
+
+
+def _make_video(path: Path, seconds: float = 20, fps: float = 10, size=(320, 180), fourcc: str = "mp4v") -> Path:
+    """Small synthetic video: gray frames with their index written on them."""
+    out = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*fourcc), fps, size)
+    assert out.isOpened(), f"cannot write {fourcc}"
+    for i in range(int(seconds * fps)):
+        frame = np.full((size[1], size[0], 3), 90, np.uint8)
+        cv2.putText(frame, str(i), (10, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 2)
+        out.write(frame)
+    out.release()
+    return path
+
+
+@pytest.fixture(scope="session")
+def make_video():
+    return _make_video
 
 
 @pytest.fixture

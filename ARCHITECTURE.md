@@ -89,7 +89,7 @@ Koraci u `services/pipeline.py::process_trip` (svaki korak je čista funkcija iz
    - `a = sqrt(x² + y² + z²)` – intenzitet ne zavisi od orijentacije telefona;
    - `a_dyn = a − medijana(a, prozor 1 s)` – uklanja gravitaciju i sporu promenu;
    - pik gde je `|a_dyn| > SHOCK_THRESHOLD_MS2`; pikovi bliži od 0,3 s spajaju se u jedan → `Shock(t, magnitude_ms2)`.
-3. **Uzorkovanje kadrova** (`pipeline.sample_frames`): uzima se `SAMPLE_FPS` kadrova u sekundi. Vreme kadra se čita iz videa (`CAP_PROP_POS_MSEC`), a ne računa iz rednog broja kadra, jer snimak iz browser-a ima promenljiv broj kadrova u sekundi. Kadar se preskače ako je brzina (interpolirana iz GPS-a) manja od `MIN_SPEED_MPS`, jer vozilo stoji i ponavlja isti prizor.
+3. **Uzorkovanje kadrova** (`pipeline.sample_frames`): uzima se `SAMPLE_FPS` kadrova u sekundi (prvi kadar na ili posle svakog trenutka 0, 0,5, 1,0 … s; posle pauze u snimku ne nastaje „rafal“ kadrova). Vreme kadra se čita iz videa (`CAP_PROP_POS_MSEC`), a ne računa iz rednog broja kadra, jer snimak iz browser-a ima promenljiv broj kadrova u sekundi. Kadar se preskače ako je brzina (interpolirana iz GPS-a) manja od `MIN_SPEED_MPS`, jer vozilo stoji i ponavlja isti prizor.
 4. **Detekcija na kadru** (`detector.detect(frame)`) → lista `(damage_class, confidence, bbox)`. Zadržavaju se detekcije sa `confidence ≥ DETECTION_CONF`.
 5. **Fuzija** (`fusion.locate_detection`) za svaku detekciju u trenutku `t`:
    - kamera vidi oštećenje **ispred** vozila, pa se procenjuje kada će ga vozilo preći: `t_hit = t + LOOKAHEAD_M / max(speed, 1)`;
