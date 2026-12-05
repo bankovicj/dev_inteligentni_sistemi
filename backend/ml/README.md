@@ -56,7 +56,7 @@ Opcije: `--countries`, `--max-images` (najviše slika sa oštećenjem po zemlji,
 
 ## 3. Trening
 
-Trening na CPU-u nije praktičan (jedna epoha punog skupa traje oko pola sata). Postoje dve mogućnosti:
+Trening na CPU-u nije praktičan (jedna epoha punog skupa traje oko pola sata). Postoje tri mogućnosti:
 
 **A. Google Colab (besplatan GPU).** Otvoriti `train.ipynb` u Colab-u (*File → Upload notebook* ili *Open from GitHub*), izabrati GPU runtime i pokrenuti ćelije redom. Notebook sam preuzima RDD2022, priprema skup i čuva rezultate na Google Drive (`MyDrive/rupai/runs/<ime>`).
 
@@ -66,6 +66,23 @@ cd backend
 $PY -m pip install -r ml/requirements.txt          # PyTorch sa CUDA podrškom, po uputstvu sa pytorch.org
 $PY ml/train.py --data ml/datasets/rdd2022-yolo/data.yaml --model yolo11n.pt --epochs 100 --batch -1 --name e2-final --export-to weights/best.pt
 ```
+
+**C. AMD grafička kartica na Linux-u (ROCm), npr. Radeon RX 6800 XT.** PyTorch za AMD koristi ROCm; Ultralytics karticu vidi kao `device=0`, pa je komanda za trening ista. Na Windows-u PyTorch ne podržava starije AMD kartice (RX 6000), pa tamo ova opcija ne radi.
+
+1. Drajver i ROCm (Ubuntu 22.04/24.04): instalirati `amdgpu-install` paket za svoju verziju Ubuntu-a sa <https://repo.radeon.com/amdgpu-install/> (uputstvo: <https://rocm.docs.amd.com>), pa:
+   ```bash
+   sudo amdgpu-install --usecase=rocm
+   sudo usermod -aG render,video $USER       # pa se odjaviti i ponovo prijaviti
+   rocminfo | grep gfx                       # RX 6800 XT: gfx1030
+   ```
+2. PyTorch za ROCm, pre ostalih paketa (verziju `rocmX.Y` uzeti sa <https://pytorch.org/get-started/locally/>, npr. `rocm7.14`):
+   ```bash
+   cd backend
+   $PY -m pip install torch torchvision --index-url https://download.pytorch.org/whl/rocm7.14
+   $PY -m pip install -r ml/requirements.txt
+   $PY -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"   # True, AMD Radeon RX 6800 XT
+   ```
+3. Preuzimanje i priprema skupa po koracima 1 i 2, pa trening kao u B (`--device 0`). Ako trening pukne ili gubitak (`loss`) postane `nan`, ponoviti sa `--no-amp` (isključuje mešovitu preciznost).
 
 Brza provera da ceo tok radi (i na CPU-u, ~15 s):
 ```bash

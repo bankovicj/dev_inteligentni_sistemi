@@ -251,7 +251,7 @@ Format: **Odluka → Zašto → Alternative → Posledica.**
 
 ### O12. Trening na Colab-u ili na računaru sa grafičkom, ista skripta
 - **Odluka:** Logika treninga je u `ml/train.py`; Colab notebook samo preuzima skup i poziva skriptu.
-- **Zašto:** Na CPU-u jedna epoha punog skupa traje ~30 min (izmereno na mini-skupu), pa je potreban GPU. Besplatni Colab GPU je prvi izbor; ako ne bude dovoljan (ograničeno vreme sesije), konačni trening se pokreće istom komandom na drugom računaru sa NVIDIA grafičkom karticom (Nikola).
+- **Zašto:** Na CPU-u jedna epoha punog skupa traje ~30 min (izmereno na mini-skupu), pa je potreban GPU. Besplatni Colab GPU je prvi izbor, ali nije garantovan (05.12.2026. Colab nije mogao da dodeli GPU: „No backend with GPU available“). Rezerva je Nikolin računar sa AMD Radeon RX 6800 XT (16 GB) pod Linux-om, preko ROCm verzije PyTorch-a; skripta je ista, samo se drugačije instalira PyTorch (`ml/README.md`, opcija C).
 - **Posledica:** Rezultat ne zavisi od toga gde je trening rađen; `test_metrics.json` ima isti format.
 - **Napomena:** Pored `yolo11n` dostupan je i noviji `yolo26n` (Ultralytics 8.4), koji se reklamira kao brži na CPU-u; može se uporediti u E2 promenom `--model`.
 
@@ -377,3 +377,4 @@ _(Ispitanici, scenario, rezultati zadataka, SUS skor, citati iz otvorenih odgovo
 | 05.12.2026. | Nikola (+AI) | Kostur backend-a: FastAPI, `GET /api/health`, podešavanja iz `.env`, `.gitignore`, prvi test | Faza 2, BE |
 | 05.12.2026. | Nikola (+AI) | Simulator telemetrije (`simulate_trip.py`), ruta Bulevar Nemanjića (OSM), razvojna vožnja `dev1`: dashcam video sa Wikimedia Commons (CC BY-SA 4.0) + simulirana telemetrija i ground truth | Faza 3, BE; `dev1` služi samo za proveru toka, ne za tačnost |
 | 05.12.2026. | Nikola (+AI) | Preuzet RDD2022 i analiziran (tabela i grafik po zemlji i klasi, licenca CC BY-SA 4.0); `prepare_rdd2022.py` (XML → YOLO, podskup CZ+NO+JP+IN, podela po blokovima), `train.py` i Colab notebook; tok treninga proveren lokalno na CPU-u (mini-skup, 2 epohe, brojevi nisu značajni) | Faza 3, ML; O11, O12. Bazni trening (E1) na GPU-u još nije pokrenut |
+| 05.12.2026. | Nikola (+AI) | Colab nije dodelio besplatan GPU; dodato uputstvo za trening na AMD kartici (RX 6800 XT, Linux, ROCm) i opcija `--no-amp` u `train.py` | O12 dopunjena; E1 se trenira na Colab-u ili na AMD računaru |
