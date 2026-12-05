@@ -20,11 +20,6 @@ runs/
 # Test-trip videos are shared outside git
 sample_data/trips/*/video.*
 
-# Frontend
-frontend/node_modules/
-frontend/dist/
-frontend/.env.local
-
 # Editors / OS
 .vscode/
 .idea/
