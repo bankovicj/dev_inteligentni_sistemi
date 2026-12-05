@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import type { TripOut } from '../api/types'
-import { formatDateTime, formatDistance, formatDuration } from '../format'
+import { formatDateTime, formatDistance, formatDuration, plural } from '../format'
 import ProgressBar from './ProgressBar'
 import TripStatusBadge from './TripStatusBadge'
 
@@ -18,8 +18,10 @@ export default function TripRow({ trip }: { trip: TripOut }) {
       {trip.status === 'failed' && <p className="error">{trip.error ?? 'Obrada nije uspela.'}</p>}
       {trip.status === 'done' && (
         <div className="muted">
-          {formatDuration(trip.duration_s)} · {formatDistance(trip.distance_m)} · {trip.detections_count}{' '}
-          detekcija · {trip.new_damages_count} novih oštećenja · {trip.auto_reported_count} auto-prijava
+          {formatDuration(trip.duration_s)} · {formatDistance(trip.distance_m)} ·{' '}
+          {plural(trip.detections_count, 'detekcija', 'detekcije', 'detekcija')} ·{' '}
+          {plural(trip.new_damages_count, 'novo oštećenje', 'nova oštećenja', 'novih oštećenja')} ·{' '}
+          {plural(trip.auto_reported_count, 'auto-prijava', 'auto-prijave', 'auto-prijava')}
         </div>
       )}
     </li>

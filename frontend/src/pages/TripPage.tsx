@@ -1,7 +1,7 @@
 import { Polyline } from 'react-leaflet'
 import { Link, useParams } from 'react-router'
 import { getTrip, getTripDetections } from '../api/client'
-import type { DetectionOut } from '../api/types'
+import type { DetectionOut, LatLon } from '../api/types'
 import BaseMap from '../components/BaseMap'
 import DetectionMarker, { GROUP_COLOR } from '../components/DetectionMarker'
 import FitBounds from '../components/FitBounds'
@@ -36,6 +36,8 @@ export default function TripPage() {
 
   const t = trip.data
   const list = detections.data ?? []
+  // Without a route (e.g. its telemetry file is missing) the map fits the detections instead.
+  const fitPoints: LatLon[] = t.route.length > 0 ? t.route : list.map((d) => [d.lat, d.lon])
   const stats: [string, string | number][] = [
     ['Početak vožnje', formatDateTime(t.started_at)],
     ['Trajanje', formatDuration(t.duration_s)],
@@ -70,7 +72,7 @@ export default function TripPage() {
             {list.map((d) => (
               <DetectionMarker key={d.id} detection={d} />
             ))}
-            <FitBounds points={t.route} />
+            <FitBounds points={fitPoints} />
           </BaseMap>
           <div className="legend">
             <span>
