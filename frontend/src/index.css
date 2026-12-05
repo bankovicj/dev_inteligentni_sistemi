@@ -311,7 +311,9 @@ button {
   bottom: 24px;
   z-index: 1000;
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  max-width: calc(100% - 20px);
+  gap: 4px 10px;
   padding: 4px 8px;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.92);
@@ -332,8 +334,33 @@ button {
   min-width: 180px;
 }
 
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.badge.suggest-fixed {
+  border: 1px dashed var(--color-low);
+  background: #ffffff;
+  color: var(--color-low);
+}
+
+.suggest-card {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  border-left: 4px solid var(--color-low);
+}
+
+.suggest-card p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
 .popup-badges {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
 }
 

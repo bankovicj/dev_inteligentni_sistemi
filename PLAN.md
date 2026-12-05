@@ -213,7 +213,7 @@ Cilj: vožnje snimamo telefonom preko browser-a, sa pravim GPS-om i akcelerometr
 
 ### Opciono (samo ako ostane vremena)
 - [x] ⚪ Detekcija „popravljeno“: vožnja prođe pored poznatog oštećenja i ne vidi ga N puta → predlog statusa `fixed` (BE; N = 2, DESCRIPTION O14)
-- [ ] ⚪ **FE** Oznaka „verovatno popravljeno“ na mapi i detalju oštećenja (`fixed_suggested`), filter u listi i dugme „Potvrdi: popravljeno“ (`PATCH` → `fixed`)
+- [x] ⚪ **FE** Oznaka „verovatno popravljeno“ na mapi i detalju oštećenja (`fixed_suggested`), filter u listi i dugme „Potvrdi: popravljeno“ (`PATCH` → `fixed`)
 - [ ] ⚪ Toplotna mapa oštećenja po ulicama
 
 ### Scenario demonstracije (cilj faze 4)

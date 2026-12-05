@@ -4,7 +4,8 @@ import { CircleMarker, Popup } from 'react-leaflet'
 import { Link } from 'react-router'
 import type { DamageOut } from '../api/types'
 import { formatNumber, plural } from '../format'
-import { DAMAGE_CLASS_LABEL, REPORTED_RING_COLOR, SEVERITY_COLOR, capitalize } from '../labels'
+import { DAMAGE_CLASS_LABEL, FIXED_SUGGESTED_COLOR, REPORTED_RING_COLOR, SEVERITY_COLOR, capitalize } from '../labels'
+import FixedSuggestedBadge from './FixedSuggestedBadge'
 import SeverityBadge from './SeverityBadge'
 import StatusBadge from './StatusBadge'
 
@@ -28,11 +29,13 @@ export default function DamageMarker({ damage, selected, onSelect }: Props) {
       center={[damage.lat, damage.lon]}
       radius={selected ? 11 : 8}
       // Reported damages get a dark ring: the authority already has them.
+      // "Probably fixed" fades out with a dashed green edge.
       pathOptions={{
-        color: reported ? REPORTED_RING_COLOR : '#ffffff',
-        weight: reported ? 4 : 2,
+        color: damage.fixed_suggested ? FIXED_SUGGESTED_COLOR : reported ? REPORTED_RING_COLOR : '#ffffff',
+        weight: reported || damage.fixed_suggested ? 4 : 2,
+        dashArray: damage.fixed_suggested ? '4 4' : undefined,
         fillColor: SEVERITY_COLOR[damage.severity_level],
-        fillOpacity: 0.9,
+        fillOpacity: damage.fixed_suggested ? 0.4 : 0.9,
       }}
       eventHandlers={{ click: () => onSelect(damage) }}
     >
@@ -43,6 +46,7 @@ export default function DamageMarker({ damage, selected, onSelect }: Props) {
             <SeverityBadge level={damage.severity_level} score={damage.severity_score} />
             <StatusBadge status={damage.status} />
             {reported && damage.report_auto && <span className="badge report-auto">automatski</span>}
+            {damage.fixed_suggested && <FixedSuggestedBadge />}
           </div>
           <div>
             {damage.street ?? 'Nepoznata ulica'}

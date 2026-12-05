@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { DamageOut } from '../api/types'
 import { formatNumber } from '../format'
 import { DAMAGE_CLASS_LABEL, SEVERITY_COLOR, capitalize } from '../labels'
+import FixedSuggestedBadge from './FixedSuggestedBadge'
 import StatusBadge from './StatusBadge'
 
 interface Props {
@@ -35,7 +36,10 @@ export default function DamageList({ damages, selectedId, onSelect }: Props) {
             <span className="muted">{d.street ?? 'Nepoznata ulica'}</span>
             <span className="damage-item-meta">
               <span>prioritet {formatNumber(d.priority_score)}</span>
-              <StatusBadge status={d.status} />
+              <span className="badges">
+                {d.fixed_suggested && <FixedSuggestedBadge />}
+                <StatusBadge status={d.status} />
+              </span>
             </span>
           </button>
         </li>
