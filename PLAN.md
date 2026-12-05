@@ -21,8 +21,8 @@ Plan prati faze iz zadatka predmeta (*Inteligentni sistemi 2026/27 – Projekat,
 | Faza | Izlaz | Rok (MST) | Okvirno trajanje | Status |
 |---|---|---|---|---|
 | 1. Inicijalna faza | Tim, naslov, akronim, opis | 16.11.2026. | – | ✅ predato |
-| 2. Definisanje problema | Izveštaj: korisnici, osnovne i AI funkcionalnosti | _TBD_ | ~1 nedelja | ⬜ |
-| 3. Tehnologije i skupovi podataka | Korigovani izveštaj + tehnologije + dataset-ovi | _TBD_ | ~1–2 nedelje | ⬜ |
+| 2. Definisanje problema | Izveštaj: korisnici, osnovne i AI funkcionalnosti | _TBD_ | ~1 nedelja | 📝 izveštaj spreman ([reports/faza-2.md](reports/faza-2.md)), čeka pregled tima i predaju |
+| 3. Tehnologije i skupovi podataka | Korigovani izveštaj + tehnologije + dataset-ovi | _TBD_ | ~1–2 nedelje | 📝 izveštaj spreman ([reports/faza-3.md](reports/faza-3.md)), čeka pregled tima i predaju; bazni trening (E1) još nije urađen |
 | 4. Razvoj MVP-a i dorade | Prezentacija MVP-a, korekcije, konačna verzija | _TBD_ | ~6–8 nedelja | ⬜ |
 | 5. Testiranje kod korisnika | Prezentacija potencijalnim korisnicima | _TBD_ | ~1–2 nedelje | ⬜ |
 
@@ -41,11 +41,11 @@ Plan prati faze iz zadatka predmeta (*Inteligentni sistemi 2026/27 – Projekat,
 **Izlaz:** izveštaj sa definicijom funkcionalnosti sistema → `reports/faza-2.md`, generiše se na zahtev po [AGENTS.md §10](AGENTS.md#10-izveštaji-po-fazama-za-profesora). Materijal se piše u [DESCRIPTION.md](DESCRIPTION.md) (sekcije 2–4).
 
 ### Sadržaj izveštaja
-- [ ] **Ciljne grupe korisnika** (opisane u DESCRIPTION.md §2): služba za održavanje puteva (primarni korisnik), vozači i flote (izvor podataka), građani i lokalna samouprava (sekundarni korisnici)
-- [ ] **Osnovne funkcionalnosti** (bez AI): upload vožnje, mapa oštećenja, lista i filteri, detalj oštećenja, promena statusa, istorija vožnji
-- [ ] **AI funkcionalnosti**: (1) detekcija oštećenja na snimku, (2) fuzija sa GPS-om i akcelerometrom, (3) spajanje nalaza iz više vožnji, (4) ocena ozbiljnosti i prioriteta + automatska prijava po pravilu
-- [ ] Korisničke priče (5–8) i scenario demonstracije
-- [ ] Šta MVP **ne** radi (van opsega): nativna mobilna aplikacija (snimamo preko browser-a), detekcija u realnom vremenu na telefonu, nalozi korisnika, slanje prijava i integracija sa gradskim sistemima, LLM asistent (dalji rad)
+- [x] **Ciljne grupe korisnika** (opisane u DESCRIPTION.md §2): služba za održavanje puteva (primarni korisnik), vozači i flote (izvor podataka), građani i lokalna samouprava (sekundarni korisnici)
+- [x] **Osnovne funkcionalnosti** (bez AI): upload vožnje, mapa oštećenja, lista i filteri, detalj oštećenja, promena statusa, istorija vožnji
+- [x] **AI funkcionalnosti**: (1) detekcija oštećenja na snimku, (2) fuzija sa GPS-om i akcelerometrom, (3) spajanje nalaza iz više vožnji, (4) ocena ozbiljnosti i prioriteta + automatska prijava po pravilu
+- [x] Korisničke priče (5–8) i scenario demonstracije
+- [x] Šta MVP **ne** radi (van opsega): nativna mobilna aplikacija (snimamo preko browser-a), detekcija u realnom vremenu na telefonu, nalozi korisnika, slanje prijava i integracija sa gradskim sistemima, LLM asistent (dalji rad)
 
 ### BE
 - [x] Inicijalizacija `backend/`: `requirements.txt`, FastAPI „hello“, `GET /api/health`, `.env.example`, `.gitignore`
@@ -62,11 +62,11 @@ Plan prati faze iz zadatka predmeta (*Inteligentni sistemi 2026/27 – Projekat,
 **Izlaz:** korigovani izveštaj iz faze 2 + izabrane tehnologije + skupovi podataka (DESCRIPTION.md §5–6) → `reports/faza-3.md` (AGENTS.md §10).
 
 ### Analiza (za izveštaj)
-- [ ] Tabela tehnologija sa obrazloženjem (FastAPI, SQLite/SQLModel, React/Vite/Leaflet, Ultralytics YOLO, OpenCV)
-- [ ] Poređenje pristupa za detekciju: YOLO (jednostepeni) vs. Faster R-CNN (dvostepeni) vs. segmentacija; izbor i razlog
-- [ ] Poređenje skupova podataka: **RDD2022**, Kaggle/Roboflow pothole skupovi; izbor podskupa za trening. Naši snimci služe samo za test
-- [ ] Snimanje telefonom: browser (PWA) + ngrok vs. nativna aplikacija vs. deploy na server; izbor (DESCRIPTION.md O1, O10)
-- [ ] Obrazloženje zašto je prijava šablonska, a ne LLM (DESCRIPTION.md O6)
+- [x] Tabela tehnologija sa obrazloženjem (FastAPI, SQLite/SQLModel, React/Vite/Leaflet, Ultralytics YOLO, OpenCV)
+- [x] Poređenje pristupa za detekciju: YOLO (jednostepeni) vs. Faster R-CNN (dvostepeni) vs. segmentacija; izbor i razlog
+- [x] Poređenje skupova podataka: **RDD2022**, Kaggle/Roboflow pothole skupovi; izbor podskupa za trening. Naši snimci služe samo za test
+- [x] Snimanje telefonom: browser (PWA) + ngrok vs. nativna aplikacija vs. deploy na server; izbor (DESCRIPTION.md O1, O10)
+- [x] Obrazloženje zašto je prijava šablonska, a ne LLM (DESCRIPTION.md O6)
 - [~] Proveriti i upisati licence: RDD2022 (✔ CC BY-SA 4.0 za slike, potvrđeno na github.com/sekilab/RoadDamageDetector), Ultralytics (AGPL-3.0; za akademski projekat u redu), OSM/Nominatim (ODbL + pravila korišćenja: najviše 1 zahtev/s, identifikacija aplikacije)
 
 ### BE
