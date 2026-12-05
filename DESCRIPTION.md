@@ -76,13 +76,13 @@ Slogan: *„Ti voziš, RupAI prijavljuje.“*
 Wireframe četiri glavna ekrana (mapa sa listom prioriteta, detalj oštećenja sa prijavom, vožnje sa otpremanjem, snimanje telefonom): [reports/img/skica-ekrana.svg](reports/img/skica-ekrana.svg). Podaci na skici su ilustrativni.
 
 ### 3.4 Van opsega MVP-a (svesno)
-Nativna mobilna aplikacija i snimanje u pozadini, detekcija u realnom vremenu na telefonu, nalozi i uloge korisnika, stvarno slanje prijava i integracija sa gradskim sistemima, LLM asistent za pitanja o stanju ulica, merenje dubine rupe, stvarni podaci o saobraćaju. Obrazloženja su u odlukama [O1](#o1-snimanje-telefonom-preko-browser-a-bez-nativne-aplikacije) i [O6](#o6-prijava-po-šablonu-bez-llm-a).
+Nativna mobilna aplikacija i snimanje u pozadini, detekcija u realnom vremenu na telefonu, nalozi i uloge korisnika, stvarno slanje prijava i integracija sa gradskim sistemima, LLM asistent za pitanja o stanju ulica, merenje dubine rupe, stvarni podaci o saobraćaju. Obrazloženja su u odlukama [O1](#o1-snimanje-telefonom-preko-browser-a-bez-nativne-aplikacije) i [O6](#o6-prijava-po-šablonu-bez-llm-a). Kako bi to izgledalo u pravom proizvodu, opisano je u [§4.3](#43-kako-bi-izgledao-pravi-proizvod).
 
 ---
 
 ## 4. Kako sistem radi: priča jedne vožnje
 
-1. Vozač stavi telefon u držač i na stranici `/record` pritisne „Start“. Telefon snima **video**, a istovremeno beleži **GPS** (otprilike jednom u sekundi) i **akcelerometar** (50–60 puta u sekundi). Posle „Stop“ sve se automatski šalje na server. (Rezerva: običan video + simulirana telemetrija.)
+1. Vozač stavi telefon u držač i na stranici `/record` pritisne „Start“. Telefon snima **video**, a istovremeno beleži **GPS** (otprilike jednom u sekundi) i **akcelerometar** (50–60 puta u sekundi). Posle „Stop“ vozač pregleda snimak i pritisne „Otpremi“, pa se video i telemetrija šalju na server kao jedna celina. (Rezerva: običan video + simulirana telemetrija.)
 2. Server iz videa uzima **2 kadra u sekundi** (kad vozilo stoji, preskače ih) i svaki šalje **YOLO modelu**. Model vraća okvire sa oznakom „rupa“ ili „pukotina“ i pouzdanošću.
 3. Za svaki okvir se pita: **kada će auto preći preko ovoga?** Kamera vidi rupu nekoliko metara ispred, pa se očekuje udar sekundu-dve kasnije. Ako akcelerometar zaista pokaže udar u tom prozoru, nalaz je **potvrđen**, a lokacija je tačka na kojoj se udar desio. Ako udara nema, nalaz ostaje nepotvrđen: vozač je možda zaobišao rupu ili je u pitanju pukotina, koja ne trese.
 4. Lociran nalaz se upoređuje sa poznatim oštećenjima. Ako u krugu od **10 m** već postoji oštećenje iste vrste, to je **isto oštećenje viđeno ponovo**. Ako ga nema, nastaje novo.
@@ -90,6 +90,79 @@ Nativna mobilna aplikacija i snimanje u pozadini, detekcija u realnom vremenu na
 6. Za nova oštećenja se iz OpenStreetMap-a dobijaju **ulica i opština**.
 7. Ako je oštećenje **ozbiljno** (ocena ≥ 65) i **potvrđeno** (udarom ili sa bar dve vožnje), sistem sam pravi prijavu po šablonu i označava ga kao „prijavljeno“.
 8. Na mapi se pojavljuju obojeni markeri. Dispečer otvara detalj, vidi automatsku prijavu ili je za manje oštećenje napravi jednim klikom.
+
+### 4.1 Kako se MVP koristi: ko šta radi
+
+U MVP-u nema naloga ni uloga: ko otvori aplikaciju, može sve. Uloge u tabeli su zamišljene, da se vidi kome je koji ekran namenjen.
+
+| # | Ko | Gde | Šta radi |
+|---|---|---|---|
+| 1 | Vozač | `/record` na telefonu | Telefon u držač, „Start“, vožnja, „Stop“. Zatim pregled i „Otpremi“, ili čuvanje na telefonu za kasnije. Snimak i senzori se šalju **posle** vožnje, kao jedna celina. Ako je snimljen običnim telefonom ili kamerom, video i telemetrija se otpremaju na stranici „Vožnje“. |
+| 2 | Sistem | u pozadini | Obrada kreće odmah posle otpremanja (status vožnje „u obradi“ → „obrađeno“ ili „greška“ sa porukom). Kraće traje od samog snimka. |
+| 3 | Dispečer | mapa i lista prioriteta | Lista je sortirana po prioritetu. Filteri: vrsta, ozbiljnost, status, opština, samo potvrđeno udarom, samo „verovatno popravljeno“. |
+| 4 | Dispečer | detalj oštećenja | Pogleda fotografiju sa okvirom i dokaze (broj detekcija i vožnji, udar). Ako je detekcija lažna (senka, šaht, zakrpa), označi je kao „odbačeno“. Ako je prava, pročita automatsku prijavu ili je napravi jednim klikom. |
+| 5 | Dispečer | detalj oštećenja | Prijavu kopira ili preuzme kao `.txt` i prosledi ekipi, izvođaču ili nadležnom sektoru. Sistem prijavu **ne šalje sam**. Kako posao napreduje, dispečer menja status: „u popravci“, pa „popravljeno“. |
+| 6 | Sistem | sledeće vožnje | Iste rupe se pripajaju postojećim oštećenjima, pa broj vožnji i ocena rastu. Kada vožnje prolaze pored oštećenja, a više ga ne vide, ono dobija oznaku „verovatno popravljeno“ ([O14](#o14-verovatno-popravljeno-kao-predlog-ne-kao-automatska-promena-statusa)). |
+
+Stranica „Test modela“ (`/detect`) nije deo ovog toka. Na njoj se model proverava na jednoj slici, što je zgodno za demonstraciju.
+
+### 4.2 Šta znače statusi i oznake
+
+| Status | Značenje | Na mapi | Kad ga sledeća vožnja ponovo vidi |
+|---|---|---|---|
+| novo | Sistem ga je našao, a niko ga još nije obradio | da | pripaja se, ocena se ažurira; tada može da dobije automatsku prijavu |
+| prijavljeno | Postoji prijava (automatska ili ručna) | da, sa plavim prstenom | pripaja se |
+| u popravci | Ekipa je poslata | da | pripaja se |
+| popravljeno | Dispečer je potvrdio popravku | samo uz filter | ne pripaja se: ako se rupa ponovo otvori, nastaje novo oštećenje |
+| odbačeno | Lažna detekcija | samo uz filter | pripaja se, da se ista lažna detekcija ne bi vraćala na mapu posle svake vožnje |
+
+Sve statuse menja dispečer. Izuzetak je prelaz „novo“ → „prijavljeno“ pri automatskoj prijavi.
+
+| Oznaka | Značenje |
+|---|---|
+| Boja markera | Nivo ozbiljnosti: niska (< 35), srednja (35–65), visoka (> 65) |
+| Potvrđeno udarom | Akcelerometar je osetio udar tamo gde je kamera videla oštećenje ([O3](#o3-potvrda-udarom-kamera-vidi-unapred-akcelerometar-oseti-kasnije)) |
+| Automatski prijavljeno | Prijavu je napravio sistem, jer je oštećenje novo, ozbiljno (ocena ≥ 65) i potvrđeno udarom ili sa bar 2 vožnje |
+| Ručna prijava | Prijavu je napravio dispečer klikom. Šablon i tekst su isti; razlikuje se samo završna rečenica („automatski generisao“ / „generisao“) |
+| Verovatno popravljeno | Dve uzastopne vožnje su prošle pored oštećenja, a nijedna ga nije videla. To je samo predlog; status menja dispečer |
+
+### 4.3 Kako bi izgledao pravi proizvod
+
+MVP pokazuje AI deo: od snimka do rangirane liste i gotove prijave. Za stvarnu upotrebu u gradu nedostaju nalozi, uloge, stvarno slanje prijava i server.
+
+| Uloga | Ko | Šta može |
+|---|---|---|
+| Vozač | Službena i komunalna vozila, gradski prevoz, taksi ili dostava po dogovoru, volonteri | Samo da snima i otprema; vidi svoje vožnje |
+| Dispečer | Služba održavanja puteva | Sve nad oštećenjima: odbacivanje, prijave, statusi, dodela ekipi |
+| Ekipa ili izvođač | Ljudi na terenu | Vidi naloge koji su joj dodeljeni; označava „popravljeno“ uz fotografiju posle popravke |
+| Rukovodilac | Uprava, grad | Pregled, statistika po opštinama i mesecima, podešavanje pragova za automatsku prijavu |
+| Građanin | Javnost | Javna mapa samo za čitanje, bez fotografija; prijava rupe fotografijom |
+| Administrator | IT | Nalozi, uloge i uređaji |
+
+Šta bi se još promenilo u odnosu na MVP:
+- **Prijavljivanje i prava:**
+  - zaposleni se prijavljuju gradskim nalogom (SSO);
+  - svaki zahtev na serveru proverava ulogu;
+  - telefon vozača se jednom upari sa nalogom preko QR koda, da se u vozilu ne kuca lozinka;
+  - beleži se ko je i kada promenio status.
+- **Snimanje:**
+  - aplikacija sama počinje da snima kad vozilo krene;
+  - detekcija radi na telefonu, pa se šalju samo nalazi sa isečcima, a ne ceo video;
+  - podaci se šalju u delovima, pa prekid veze ne gubi vožnju.
+- **Prijave:**
+  - sistem ih šalje sam, kao radni nalog u sistemu službe ili mejl sektoru zaduženom za tu opštinu, i čuva broj predmeta;
+  - petlja se zatvara: izvođač označi „popravljeno“, a sledeće vožnje to potvrde („verovatno popravljeno“ postaje dokaz).
+- **Infrastruktura:**
+  - aplikacija radi na serveru umesto preko ngrok-a;
+  - PostgreSQL sa PostGIS-om umesto SQLite-a;
+  - red poslova i server sa grafičkom karticom, da se više vožnji obrađuje istovremeno.
+- **Privatnost:**
+  - pre čuvanja se zamagljuju lica i registarske tablice;
+  - video se briše posle obrade, a čuvaju se samo isečci oštećenja;
+  - sve je u skladu sa Zakonom o zaštiti podataka o ličnosti.
+- **Model:**
+  - dotreniranje na anotiranim snimcima iz Niša;
+  - odluke dispečera („odbačeno“, „popravljeno“) postaju nove oznake za sledeći trening.
 
 ---
 
@@ -359,12 +432,11 @@ _(Ispitanici, scenario, rezultati zadataka, SUS skor, citati iz otvorenih odgovo
 - **Prometnost ulice** je aproksimirana tipom puta iz OSM-a.
 - **Vreme obrade:** obrada je naknadna, ne u realnom vremenu. Na telefonu bi model morao da radi lokalno (TFLite/CoreML).
 - **Privatnost:** snimci mogu sadržati lica i registarske tablice. Za stvarnu upotrebu potrebno je zamagljivanje pre čuvanja.
-- **Dalji rad:**
+- **Dalji rad** (uloge, nalozi i ostalo što treba za pravi proizvod su u [§4.3](#43-kako-bi-izgledao-pravi-proizvod)):
   - **LLM asistent** za pitanja o stanju ulica na prirodnom jeziku („Koje ulice na Paliluli imaju najviše oštećenja?“, „Šta se pogoršalo ovog meseca?“). Model bi kroz *tool use* pozivao iste API funkcije koje koristi mapa, pa ne bi pisao SQL niti izmišljao podatke;
   - stvarno slanje prijava (mejl ili integracija sa sistemom prijava grada) i povratna informacija kad je oštećenje popravljeno;
   - nativna aplikacija koja snima u pozadini i šalje sama, bez ručnog starta; detekcija direktno na telefonu (TFLite/CoreML), pa se šalju samo nalazi, ne ceo video;
   - deploy na server umesto ngrok-a, da bi više vozača moglo da snima istovremeno;
-  - detekcija „popravljeno“ (vožnja prođe, a oštećenje se više ne vidi);
   - segmentacija za tačniju površinu oštećenja.
 
 ---
@@ -381,6 +453,7 @@ _(Ispitanici, scenario, rezultati zadataka, SUS skor, citati iz otvorenih odgovo
 | Kako se računa prioritet? | ARCHITECTURE.md §8.3–8.4, uz konkretan primer sa mape. |
 | Zašto niste koristili LLM? | O6: prijava ima fiksnu formu, a šablon je pouzdaniji i besplatan. LLM asistent je sledeći korak (dalji rad). |
 | Šta ako sistem automatski prijavi lažnu detekciju? | Za auto-prijavu je potrebna nezavisna potvrda (udar ili druga vožnja); dispečer može da je označi kao „odbačeno“; §8.5 pokazuje koliko se to dešava. |
+| Ko koristi sistem i gde ide prijava? | Dispečer službe održavanja radi u veb aplikaciji, a vozači samo snimaju (§4.1). Prijava je gotov dopis ili radni nalog: dispečer ga kopira i prosledi ekipi ili nadležnom sektoru. Stvarno slanje, nalozi i uloge su u §4.3. |
 | Zašto niste pravili mobilnu aplikaciju? | O1: snimamo preko browser-a, koji daje kameru, GPS i akcelerometar bez instalacije; nativna aplikacija bi donela samo snimanje u pozadini, a koštala bi mnogo vremena. |
 | Kako telefon pristupa aplikaciji bez servera? | O10: ngrok tunel daje HTTPS link do našeg računara. |
 
@@ -441,3 +514,4 @@ _(Ispitanici, scenario, rezultati zadataka, SUS skor, citati iz otvorenih odgovo
 | 05.12.2026. | Jovan (+AI) | FE za „verovatno popravljeno“ (O14, ugovor 0.4.0): tipovi `missed_trips` i `fixed_suggested`; oznaka „verovatno popravljeno“ u listi, popup-u i na detalju; marker sa isprekidanim zelenim obodom i bledim punjenjem (i u legendi); filter „Samo verovatno popravljena“; na detalju kartica sa brojem vožnji koje su prošle bez detekcije i dugme „Potvrdi: popravljeno“. Provereno nad seed podacima: filter daje 2 oštećenja, potvrda prebacuje #32 u `fixed` i ono nestaje sa podrazumevane mape | Status se menja samo potvrdom dispečera, kako O14 i traži. Nema dugmeta „nije popravljeno“: brojač se sam vraća na 0 kad sledeća vožnja ponovo vidi oštećenje |
 | 05.12.2026. | Jovan (+AI) | Radna verzija izveštaja za fazu 4 (`reports/faza-4.md`): šta MVP radi, arhitektura u jednoj slici (`reports/img/arhitektura.svg`), AI komponente sa stanjem, funkcionalnosti po korisnicima, dva snimka ekrana sa demo podacima, provera sistema, ograničenja i koraci do konačne verzije | Brojevi su uzeti samo iz ovog dokumenta. Tabele rezultata modela (§8.1), naših snimaka (§8.2) i primedbi sa prezentacije (§10) su ostavljene prazne sa oznakom ⚠, jer još nisu izmerene; međuprovera posle 10 epoha je navedena uz napomenu da nije konačni rezultat |
 | 05.12.2026. | Jovan (+AI) | FE dopune pred testiranje kod korisnika: u listi oznaka „automatski“ za automatski prijavljena oštećenja (scenario faze 5 ima zadatak „nađi automatski prijavljena“); izbor redosleda liste (prioritet, ozbiljnost, najskorije viđena; stavka prikazuje vrednost po kojoj se sortira); panel „Ulice sa najviše oštećenja“ iz statistike, gde klik izabere najhitnije oštećenje te ulice (API nema filter po ulici, pa se bira iz učitane liste). Pokretanje od nule na Windows-u (Git Bash) po README-u, iz `git archive` u prazan folder: instalacija, 160 testova, server, seed, smoke (snimak iz `/record`), `npm install`, build, dev server i stranice bez grešaka | U README-u blok „Testovi“ nije radio kad se pokrene redom (`cd frontend` posle `cd backend`); ispravljen. Toplotna mapa (opciono) nije rađena: tražila bi novu biblioteku, a panel ulica odgovara na isto pitanje („gde je najgore“) |
+| 05.12.2026. | Nikola (+AI) | Opis korišćenja: radni tok MVP-a po ulogama (§4.1), značenje statusa i oznaka (§4.2), kako bi izgledao pravi proizvod: uloge, prijavljivanje, slanje prijava, server, privatnost (§4.3); pitanje za odbranu „ko koristi sistem i gde ide prijava“ | Na pitanje iz tima „ko prijavljuje i gde“: u MVP-u prijava je gotov tekst koji dispečer prosleđuje, a slanje i uloge su svesno van opsega |
