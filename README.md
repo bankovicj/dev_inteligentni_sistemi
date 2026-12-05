@@ -5,8 +5,6 @@ Tim: Nikola Begović, Jovan Banković.
 
 Telefon u vozilu snima put. Model za detekciju objekata (YOLO, treniran na RDD2022) prepoznaje udarne rupe i pukotine, a GPS i akcelerometar potvrđuju nalaz i određuju lokaciju. Nalazi iz više vožnji se spajaju u jedinstvena oštećenja i boduju po ozbiljnosti i prioritetu. Rezultat je mapa sa listom prioriteta, a za ozbiljna i potvrđena oštećenja sistem automatski pravi prijavu nadležnima.
 
-> _Kod je u izradi; ovo uputstvo važi kad bude postavljen._
-
 ## Struktura
 
 ```
@@ -18,6 +16,7 @@ sample_data/  test vožnje (telemetrija, ručno popisana oštećenja) i rute
 ## Pokretanje
 
 Preduslovi: Python 3.11+, Node.js 20+. GPU nije potreban.
+Linux (Debian/Ubuntu): ako `python3 -m venv` javi grešku, `sudo apt install python3-venv`; bez `sudo` isti `.venv` pravi [uv](https://docs.astral.sh/uv/): `uv venv --python 3.12 --seed .venv`.
 
 **Backend** (http://localhost:8000, dokumentacija API-ja na `/docs`)
 ```bash
@@ -28,6 +27,16 @@ $PY -m pip install -r requirements.txt     # za pravi model umesto toga: -r requ
 cp .env.example .env                       # DETECTOR=yolo za pravi model (weights/best.pt), mock za rad bez modela
 $PY -m uvicorn app.main:app --reload --port 8000
 ```
+
+**Režimi rada** (`backend/.env`)
+
+| Promenljiva | Vrednosti | Značenje |
+|---|---|---|
+| `DETECTOR` | `mock` (podrazumevano) \| `yolo` | `mock` radi bez modela (izmišljene detekcije, uvek iste); `yolo` koristi istrenirani model `backend/weights/best.pt` i traži `requirements-yolo.txt` |
+| `GEOCODER` | `none` (podrazumevano) \| `nominatim` | `nominatim` dodaje ulicu, opštinu i tip puta preko OpenStreetMap-a (potreban internet) |
+| `AUTO_REPORT_ENABLED` | `true` \| `false` | automatska prijava ozbiljnih i potvrđenih oštećenja |
+
+Model se trenira van servera (Google Colab ili računar sa grafičkom karticom), po uputstvu u `backend/ml/README.md`.
 
 **Frontend** (http://localhost:5173)
 ```bash
