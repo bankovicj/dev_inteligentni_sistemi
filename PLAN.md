@@ -172,9 +172,9 @@ Cilj: vožnje snimamo telefonom preko browser-a, sa pravim GPS-om i akcelerometr
 - [ ] **[ML]** Test na naša 2 snimka: `tools.smoke` sa `DETECTOR=yolo` → TP/FP/FN, precision, recall naspram `ground_truth.json` → DESCRIPTION.md §8.2; izdvojiti primere grešaka (senke, šahtovi, zakrpe)
 - [ ] **[ML]** Podesiti `DETECTION_CONF` na našim snimcima (npr. 0,25 / 0,35 / 0,5) i zapisati kompromis precision–recall
 - [ ] **[ML]** (opciono) Ako je recall za rupe slab: dodati javni pothole skup (Kaggle/Roboflow) u trening i uporediti pre/posle. Kadrovi iz naša 2 test snimka ne idu u trening
-- [ ] `YoloDetector` u `services/detector.py`; `DETECTOR=yolo` radi end-to-end
-- [ ] `POST /api/detect`
-- [ ] Merenje vremena obrade demo vožnje na CPU-u. Ako je presporo: smanjiti `SAMPLE_FPS` ili `IMG_SIZE`, ništa složenije
+- [x] `YoloDetector` u `services/detector.py`; `DETECTOR=yolo` radi end-to-end (provereno sa COCO `yolo11n.pt`, ista mreža; sa našim `best.pt` se samo zameni fajl)
+- [x] `POST /api/detect`
+- [x] Merenje vremena obrade demo vožnje na CPU-u. Ako je presporo: smanjiti `SAMPLE_FPS` ili `IMG_SIZE`, ništa složenije (56 s videa za 4 s, ~20 ms po kadru na Ryzen 7 7840HS; nije potrebno ništa menjati)
 
 **FE**
 - [ ] `DetectPage`: upload slike, crtanje okvira (canvas/absolutni div-ovi), klasa + pouzdanost, vreme inferencije

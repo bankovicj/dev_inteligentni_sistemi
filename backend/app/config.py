@@ -72,4 +72,5 @@ ROAD_WEIGHTS = {"primary": 1.0, "secondary": 0.85, "tertiary": 0.7, "residential
 
 # API
 MAX_UPLOAD_MB = 300  # max video size
+MAX_IMAGE_MB = 20  # max image size for single-image detection
 ROUTE_MAX_POINTS = 500  # GPS points returned for a trip route

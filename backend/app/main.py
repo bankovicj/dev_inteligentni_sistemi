@@ -8,6 +8,7 @@ from app import __version__
 from app.config import settings
 from app.db import create_db
 from app.routers import damages, misc, trips
+from app.services.detector import load_yolo
 from app.services.pipeline import fail_interrupted_trips
 
 
@@ -15,6 +16,8 @@ from app.services.pipeline import fail_interrupted_trips
 async def lifespan(_: FastAPI):
     create_db()
     fail_interrupted_trips()
+    if settings.detector == "yolo":
+        load_yolo(settings.model_path)  # fail at startup, not on the first trip, if the model is missing
     yield
 
 

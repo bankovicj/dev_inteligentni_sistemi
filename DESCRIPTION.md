@@ -127,7 +127,7 @@ Spisak svih zavisnosti sa jednom rečenicom „zašto“ dopisuje se ovde kad se
 | `numpy` | Obrada signala akcelerometra (pokretna medijana, traženje pikova) brzo i u par linija |
 | `pytest` | Testovi backend-a i AI logike |
 | `httpx2` | Potreban FastAPI/Starlette `TestClient`-u za testove API-ja (nova Starlette verzija ga traži umesto starog `httpx`); koristi ga i `tools.smoke` za pozive ka serveru |
-| `ultralytics` (samo `ml/`) | Trening, evaluacija (mAP, matrica konfuzije) i inferencija YOLO modela; povlači PyTorch |
+| `ultralytics` (`ml/` i `requirements-yolo.txt`) | Trening, evaluacija (mAP, matrica konfuzije) i inferencija YOLO modela; povlači PyTorch. Na serveru je opciona (samo za `DETECTOR=yolo`), sa CPU verzijom PyTorch-a (~10× manja od podrazumevane CUDA verzije na Linux-u), da rad u mock režimu i testovi ne traže preuzimanje od par GB |
 | `pillow`, `matplotlib` (samo `ml/`) | Smanjivanje velikih slika pri pripremi skupa i grafik statistike skupa; obe već dolaze uz Ultralytics |
 
 ---
@@ -290,6 +290,8 @@ Po klasi (konačni model):
 
 _(Ovde ubaciti matricu konfuzije, krive učenja i 4–6 primera dobrih i loših detekcija.)_
 
+**Brzina na CPU-u** (laptop, AMD Ryzen 7 PRO 7840HS, bez GPU-a; `yolo11n`, slika 640): ~20 ms po kadru; vožnja `dev1` (56 s videa, 112 kadrova) obrađena za 4 s, pa 2 min snimka traje ~10 s. Mereno sa COCO težinama iste mreže (brzina ne zavisi od težina). Prvi poziv modela traje ~0,9 s, pa se model „zagreje“ pri pokretanju servera.
+
 ### 8.2 Test na našim snimcima iz Niša
 
 | Snimak | Trajanje | Oštećenja u ground truth-u | Režim | TP | FP | FN | Precision | Recall | Auto-prijavljeno (od toga tačno) |
@@ -399,3 +401,5 @@ _(Ispitanici, scenario, rezultati zadataka, SUS skor, citati iz otvorenih odgovo
 | 05.12.2026. | Nikola (+AI) | Spojene BE/ML grane Sprintova 1–3 u `dev` sa Jovanovim FE-om; proveren `/record` ↔ BE: format telemetrije i polja otpremanja se poklapaju, OpenCV čita VP9 u mp4 (Chrome/Edge), dodat test | Verzije ugovora preimenovane hronološki (Jovanova 0.3.3, BE 0.3.4 i 0.3.5) |
 | 05.12.2026. | Nikola (+AI) | Ispravka: `seed --reset` više ne briše fajl baze nego prazni tabele | Kad se baza obriše dok uvicorn radi, server zadrži otvorene konekcije ka starom (obrisanom) fajlu, a nove otvara ka novom, pa je smoke posle reset-a dobijao 404 za upravo otpremljenu vožnju. Dodat test |
 | 05.12.2026. | Jovan (+AI) | Integraciona provera FE nad pravim BE-om (mock detektor, seed): mapa, svi filteri, lista, statistika, otpremanje, polling, detalj vožnje i oštećenja, promena statusa i `/record` → BE rade bez izmena u ugovoru. Snimak iz `/record` (VP9 u mp4, 9 s) obrađen za 2 s: 19 kadrova, 3 udara, sve detekcije potvrđene; treće otpremanje istog snimka → ista 4 oštećenja sa `trips_count` 3, bez duplikata. FE ispravke: srpska množina („4 nova oštećenja“) i mapa vožnje bez rute se prilagođava detekcijama (seed vožnje nemaju telemetriju) | Brojevi iz mock režima pokazuju samo da tok radi. Pravi telefon još nije probao |
+| 05.12.2026. | Nikola (+AI) | FE + BE zajedno, prvi put nad pravim serverom (headless Chrome): mapa, filteri, lista, otpremanje `dev1` kroz formu, detalj vožnje, detalj oštećenja i promena statusa, 404 stranice, `/record` | Sve radi; jedine greške u konzoli su očekivani 404 za nepostojeće vožnje/oštećenja. `npm run build` bez grešaka |
+| 05.12.2026. | Nikola (+AI) | Sprint 4 BE: `YoloDetector` (klase RDD D00–D40 → naše klase, okvir iz centra u gornji levi ugao, odsecanje na ivici slike), `POST /api/detect`, `requirements-yolo.txt`; provereno sa COCO `yolo11n.pt` (ista mreža) i izmerena brzina na CPU-u (§8.1) | Konačne težine iz Colab-a se samo kopiraju u `weights/best.pt`. Test je našao grešku u odsecanju okvira na levoj ivici, ispravljena |
