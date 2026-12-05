@@ -2,10 +2,40 @@ import { useState, type FormEvent } from 'react'
 import { uploadTrip } from '../api/client'
 import type { TripOut } from '../api/types'
 import { MAX_UPLOAD_MB } from '../config'
+import { formatFileSize } from '../format'
 import ProgressBar from './ProgressBar'
 
 interface Props {
   onUploaded: (trip: TripOut) => void
+}
+
+interface FileFieldProps {
+  label: string
+  accept: string
+  file: File | null
+  disabled: boolean
+  onChange: (file: File | null) => void
+}
+
+/** File input with our own button and text (the native one is in the browser's language). */
+function FileField({ label, accept, file, disabled, onChange }: FileFieldProps) {
+  return (
+    <label className={disabled ? 'file-field disabled' : 'file-field'}>
+      {label}
+      <span className="file-field-row">
+        <span className="button secondary">{file ? 'Promeni' : 'Izaberi fajl'}</span>
+        <span className={file ? 'file-name' : 'file-name muted'}>
+          {file ? `${file.name} (${formatFileSize(file.size)})` : 'nije izabran'}
+        </span>
+      </span>
+      <input
+        type="file"
+        accept={accept}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.files?.[0] ?? null)}
+      />
+    </label>
+  )
 }
 
 export default function TripUploadForm({ onUploaded }: Props) {
@@ -50,26 +80,20 @@ export default function TripUploadForm({ onUploaded }: Props) {
     <form key={formKey} className="card upload-form" onSubmit={submit}>
       <h2>Nova vožnja</h2>
       <div className="form-grid">
-        <label>
-          Video (.mp4, .mov, .webm)
-          <input
-            type="file"
-            accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm"
-            required
-            disabled={uploading}
-            onChange={(e) => setVideo(e.target.files?.[0] ?? null)}
-          />
-        </label>
-        <label>
-          Telemetrija (.json)
-          <input
-            type="file"
-            accept=".json,application/json"
-            required
-            disabled={uploading}
-            onChange={(e) => setTelemetry(e.target.files?.[0] ?? null)}
-          />
-        </label>
+        <FileField
+          label="Video (.mp4, .mov, .webm)"
+          accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm"
+          file={video}
+          disabled={uploading}
+          onChange={setVideo}
+        />
+        <FileField
+          label="Telemetrija (.json)"
+          accept=".json,application/json"
+          file={telemetry}
+          disabled={uploading}
+          onChange={setTelemetry}
+        />
         <label>
           Naziv (opciono)
           <input

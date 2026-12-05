@@ -6,6 +6,7 @@ import BaseMap from '../components/BaseMap'
 import DetectionMarker from '../components/DetectionMarker'
 import FitBounds from '../components/FitBounds'
 import ProgressBar from '../components/ProgressBar'
+import StateMessage, { LoadError } from '../components/StateMessage'
 import TripStatusBadge from '../components/TripStatusBadge'
 import { POLL_INTERVAL_MS } from '../config'
 import { formatDateTime, formatDistance, formatDuration, formatNumber, formatPercent, plural } from '../format'
@@ -27,8 +28,13 @@ export default function TripPage() {
   if (trip.error && !trip.data) {
     return (
       <section className="page">
-        <p className="error">{trip.error}</p>
-        <Link to="/trips">← Sve vožnje</Link>
+        <LoadError
+          what={`Vožnja #${id}`}
+          error={trip.error}
+          status={trip.errorStatus}
+          onRetry={trip.reload}
+          back={{ to: '/trips', label: 'Sve vožnje' }}
+        />
       </section>
     )
   }
@@ -109,8 +115,24 @@ export default function TripPage() {
       {t.status === 'done' && (
         <>
           <h2>Detekcije ({list.length})</h2>
-          {detections.error && <p className="error">{detections.error}</p>}
-          {detections.data && list.length === 0 && <p className="muted">U ovoj vožnji nije bilo detekcija.</p>}
+          {detections.error && (
+            <StateMessage
+              tone="error"
+              title="Detekcije nisu učitane"
+              actions={
+                <button type="button" className="button" onClick={detections.reload}>
+                  Pokušaj ponovo
+                </button>
+              }
+            >
+              {detections.error}
+            </StateMessage>
+          )}
+          {detections.data && list.length === 0 && (
+            <StateMessage title="U ovoj vožnji nema detekcija">
+              Model nije prepoznao nijedno oštećenje iznad praga pouzdanosti. Ruta je i dalje na mapi.
+            </StateMessage>
+          )}
           {list.length > 0 && (
             <div className="table-wrap">
               <table>

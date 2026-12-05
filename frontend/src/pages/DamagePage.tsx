@@ -7,6 +7,7 @@ import BaseMap from '../components/BaseMap'
 import BBoxImage from '../components/BBoxImage'
 import ReportCard from '../components/ReportCard'
 import SeverityBadge from '../components/SeverityBadge'
+import { LoadError } from '../components/StateMessage'
 import StatusBadge from '../components/StatusBadge'
 import { formatDate, formatDateTime, formatNumber, formatPercent, plural } from '../format'
 import { useFetch } from '../hooks/useFetch'
@@ -29,8 +30,13 @@ export default function DamagePage() {
   if (damage.error && !damage.data) {
     return (
       <section className="page">
-        <p className="error">{damage.error}</p>
-        <Link to="/">← Mapa</Link>
+        <LoadError
+          what={`Oštećenje #${id}`}
+          error={damage.error}
+          status={damage.errorStatus}
+          onRetry={damage.reload}
+          back={{ to: '/', label: 'Nazad na mapu' }}
+        />
       </section>
     )
   }

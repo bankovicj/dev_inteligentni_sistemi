@@ -158,7 +158,7 @@ frontend/
     pages/RecordPage.tsx     /record   (snimanje telefonom, §10.1)
     recording/useCamera.ts   getUserMedia + MediaRecorder
     recording/useSensors.ts  Geolocation.watchPosition + devicemotion → telemetry v1
-    components/              DamageMarker, DamageList, Filters, BBoxImage, ReportCard, StatusBadge, SeverityBadge, ...
+    components/              DamageMarker, DamageList, Filters, BBoxImage, ReportCard, StateMessage (prazna stanja i greške), StatusBadge, ...
     labels.ts            prevodi enum vrednosti na srpski
   public/manifest.webmanifest  PWA: naziv, ikonica, display: fullscreen, orijentacija landscape
   vite.config.ts         proxy: /api i /media → BACKEND_URL (loadEnv; changeOrigin, header ngrok-skip-browser-warning); server.host true; server.allowedHosts za ngrok/cloudflare

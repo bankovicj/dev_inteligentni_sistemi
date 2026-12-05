@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState, type DependencyList } from 'react'
+import { ApiError } from '../api/client'
 
 interface FetchState<T> {
   data: T | null
   error: string | null
+  /** HTTP status of the last error (404 = does not exist), 0 if the server was unreachable. */
+  errorStatus: number | null
   loading: boolean
 }
 
@@ -11,7 +14,7 @@ interface FetchState<T> {
  * Previous data stays visible while reloading, so polling does not flicker.
  */
 export function useFetch<T>(load: () => Promise<T>, deps: DependencyList) {
-  const [state, setState] = useState<FetchState<T>>({ data: null, error: null, loading: true })
+  const [state, setState] = useState<FetchState<T>>({ data: null, error: null, errorStatus: null, loading: true })
   const [version, setVersion] = useState(0)
 
   useEffect(() => {
@@ -19,11 +22,12 @@ export function useFetch<T>(load: () => Promise<T>, deps: DependencyList) {
     setState((s) => ({ ...s, loading: true }))
     load().then(
       (data) => {
-        if (active) setState({ data, error: null, loading: false })
+        if (active) setState({ data, error: null, errorStatus: null, loading: false })
       },
       (err: unknown) => {
         const message = err instanceof Error ? err.message : 'Nepoznata greška.'
-        if (active) setState((s) => ({ ...s, error: message, loading: false }))
+        const errorStatus = err instanceof ApiError ? err.status : null
+        if (active) setState((s) => ({ ...s, error: message, errorStatus, loading: false }))
       },
     )
     return () => {
