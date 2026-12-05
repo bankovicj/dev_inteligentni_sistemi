@@ -255,7 +255,13 @@ Format: **Odluka → Zašto → Alternative → Posledica.**
 - **Posledica:** Rezultat ne zavisi od toga gde je trening rađen; `test_metrics.json` ima isti format.
 - **Napomena:** Pored `yolo11n` dostupan je i noviji `yolo26n` (Ultralytics 8.4), koji se reklamira kao brži na CPU-u; može se uporediti u E2 promenom `--model`.
 
-_(Nove odluke dodavati kao O13, O14, ...)_
+### O13. Telemetrija sa telefona: ponavljanje poslednje GPS pozicije kad telefon stoji
+- **Odluka:** Stranica za snimanje beleži svaku GPS poziciju koju javi telefon, sa vremenom od početka videa. Pored toga, na startu upisuje poslednju poznatu poziciju (`t = 0`), a ako 2 s ne stigne nova, ponavlja poslednju.
+- **Zašto:** Neki telefoni (naročito iPhone) javljaju poziciju samo kad se promeni. Telefon koji stoji ili se sporo kreće (demo u hodniku, čekanje na semaforu) tako bi imao 0–1 tačku, a server traži bar 2. Ponovljena pozicija je tačna, jer se telefon nije pomerio.
+- **Alternative:** Uzorkovanje poslednje pozicije svake sekunde i tokom vožnje: daje ravnomernih 1 Hz, ali uvodi kašnjenje do 1 s (≈ 10 m pri 36 km/h, koliko i radijus klastera). Zato se ponavljanje uključuje tek posle 2 s bez nove pozicije, a tokom vožnje telefon ionako javlja ~1 Hz.
+- **Posledica:** U vožnji se ništa ne menja. Kad vozilo stoji, BE iz ponovljenih pozicija računa brzinu 0 i preskače kadrove (`MIN_SPEED_MPS`), što je i željeno ponašanje.
+
+_(Nove odluke dodavati kao O14, O15, ...)_
 
 ---
 
@@ -381,3 +387,4 @@ _(Ispitanici, scenario, rezultati zadataka, SUS skor, citati iz otvorenih odgovo
 | 05.12.2026. | Jovan (+AI) | Izveštaji za profesora: `reports/faza-2.md` (problem, korisnici, funkcionalnosti, skica ekrana, van opsega) i `reports/faza-3.md` (korigovana faza 2, tehnologije, AI biblioteke, analiza i podskup RDD2022, licence) | Brojevi samo iz §6; mAP nije naveden jer E1 još nije treniran |
 | 05.12.2026. | Jovan (+AI) | Sprint 1, FE: mapa sa markerima obojenim po ozbiljnosti i popup-om, lista prioriteta (klik centrira mapu i otvara popup), filteri (vrsta, ozbiljnost, status, samo potvrđeno), kartice sa statistikom, srpski nazivi enum vrednosti | Provereno nad lažnim API-jem po ugovoru, jer BE endpointi Sprinta 1 još ne postoje. Filteri su padajuće liste (npr. „Sve pukotine“, „Aktivna“), a ne višestruki izbor, jer je tako jednostavnije za dispečera |
 | 05.12.2026. | Jovan (+AI) | Sprint 2, FE: vožnje (otpremanje videa i telemetrije sa progresom, lista sa osvežavanjem na 2 s dok traje obrada, prikaz greške), detalj vožnje (ruta, detekcije na mapi, potvrđene puni krug, nepotvrđene prazan; tabela detekcija; statistika), detalj oštećenja (kadar, podaci, mala mapa, istorija detekcija, promena statusa) | Upload ide preko `XMLHttpRequest`, jer `fetch` ne javlja napredak slanja. Provereno nad lažnim API-jem po ugovoru |
+| 05.12.2026. | Jovan (+AI) | Sprint 3, FE: stranica `/record` za telefon (preko celog ekrana, bez gornje trake): dozvole (uključujući iOS senzore pokreta), pregled kamere, status GPS-a i akcelerometra, snimanje sa brojačem i indikatorom „udar!“, wake lock, pregled snimka, naziv, otpremanje sa progresom i prelazak na vožnju; „Sačuvaj na telefon“ ako upload ne uspe; PWA manifest sa ikonicama | Ceo tok proveren u headless Edge-u: lažna kamera, emuliran GPS, sintetički akcelerometar 50 Hz; telemetrija v1 ispravna, video 1280×720. Edge za `video/mp4` snima VP9 kodek (napomena za BE u PLAN-u). O13. Test na pravom telefonu još nije urađen |

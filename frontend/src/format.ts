@@ -19,11 +19,15 @@ export function formatDateTime(iso: string): string {
   return `${formatDate(iso)} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-/** 124.5 -> "2:05 min" */
+/** 124.5 -> "2:04" (rounded down, like a stopwatch) */
+export function formatClock(seconds: number): string {
+  const total = Math.max(0, Math.floor(seconds))
+  return `${Math.floor(total / 60)}:${pad(total % 60)}`
+}
+
+/** 124.5 -> "2:04 min" */
 export function formatDuration(seconds: number | null): string {
-  if (seconds === null) return '–'
-  const total = Math.round(seconds)
-  return `${Math.floor(total / 60)}:${pad(total % 60)} min`
+  return seconds === null ? '–' : `${formatClock(seconds)} min`
 }
 
 /** 830 -> "830 m", 1830.2 -> "1,8 km" */

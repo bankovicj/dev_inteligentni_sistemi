@@ -140,19 +140,20 @@ Cilj: vožnje snimamo telefonom preko browser-a, sa pravim GPS-om i akcelerometr
 
 **BE**
 - [ ] `POST /api/trips` prima i `.webm`; vreme kadra se čita iz videa (`CAP_PROP_POS_MSEC`), a test pokriva snimak promenljivog FPS-a
+- [ ] OpenCV mora da čita i snimak iz Chrome/Edge-a: `video/mp4` sa **VP9** kodekom (ne H.264); proveriti `sample_frames` na takvom fajlu
 - [ ] `tools/export_trip.py <trip_id> <folder>`: vožnja iz baze → `sample_data/trips/<ime>/`
 - [ ] Proći ngrok uputstvo (AGENTS.md §4.5) na Windows-u i Linux-u i ispraviti ga gde ne odgovara
 - [ ] Probati postavku sa dva laptopa (AGENTS.md §4.6): BE na jačem laptopu (`--host 0.0.0.0`), FE + ngrok na drugom; prvo varijanta A (ista mreža / hotspot)
 
 **FE**
 - [x] `vite.config.ts`: `server.allowedHosts` za ngrok/cloudflare domene; proxy ka `BACKEND_URL` iz `.env.local` (`changeOrigin`, header `ngrok-skip-browser-warning`) (urađeno odmah pri inicijalizaciji u fazi 2)
-- [ ] `RecordPage` (`/record`), prikaz za mobilni: dugme za dozvole (uključujući `DeviceMotionEvent.requestPermission()` na iOS-u), pregled kamere, status GPS-a i akcelerometra
-- [ ] `useCamera.ts`: `getUserMedia` (zadnja kamera, 720p) + `MediaRecorder` (izbor podržanog tipa, ~2,5 Mbps)
-- [ ] `useSensors.ts`: `watchPosition` + `devicemotion` → telemetrija v1 sa istim satom kao video (`t0` pri startu)
-- [ ] Tokom snimanja: wake lock, brojač vremena, broj GPS tačaka, indikator „udar!“
-- [ ] Stop → naziv → upload sa progress barom → `/trips/{id}`
-- [ ] `manifest.webmanifest` + ikonica (bez service worker-a)
-- [ ] Test na pravom telefonu: Android Chrome (obavezno), iOS Safari (ako neko ima iPhone)
+- [x] `RecordPage` (`/record`), prikaz za mobilni: dugme za dozvole (uključujući `DeviceMotionEvent.requestPermission()` na iOS-u), pregled kamere, status GPS-a i akcelerometra
+- [x] `useCamera.ts`: `getUserMedia` (zadnja kamera, 720p) + `MediaRecorder` (izbor podržanog tipa, ~2,5 Mbps)
+- [x] `useSensors.ts`: `watchPosition` + `devicemotion` → telemetrija v1 sa istim satom kao video (`t0` pri startu)
+- [x] Tokom snimanja: wake lock, brojač vremena, broj GPS tačaka, indikator „udar!“
+- [x] Stop → naziv → upload sa progress barom → `/trips/{id}` (uz „Sačuvaj na telefon“ ako upload ne uspe, da snimak ne propadne)
+- [x] `manifest.webmanifest` + ikonica (bez service worker-a)
+- [ ] Test na pravom telefonu: Android Chrome (obavezno), iOS Safari (ako neko ima iPhone) (ceo tok je proveren u headless Edge-u sa lažnom kamerom, emuliranim GPS-om i sintetičkim akcelerometrom; pravi telefon preko ngrok-a radi čovek, AGENTS.md §4.4 korak 7)
 
 **Test snimci (Jovan)**
 - [ ] Probna vožnja od 1–2 min → provera: video se obrađuje na BE, GPS tačke prate ulicu na `/trips/{id}`, udari na rupama se vide u akcelerometru
