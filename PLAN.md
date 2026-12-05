@@ -73,9 +73,9 @@ Plan prati faze iz zadatka predmeta (*Inteligentni sistemi 2026/27 – Projekat,
 - [ ] **[ML]** Preuzimanje RDD2022 i analiza: broj slika i instanci po klasi i zemlji (grafik ide u izveštaj)
 - [ ] **[ML]** `ml/prepare_rdd2022.py`: konverzija XML → YOLO txt, zadržavanje 4 klase (D00, D10, D20, D40), izbor podskupa (predlog: Češka + Norveška + Japan, uz deo Indije zbog rupa), podela train/val/test
 - [ ] **[ML]** Bazni trening `yolo11n` ili `yolov8n` u Colab-u (~30 epoha) da se proveri da tok radi; zabeležiti mAP50 u DESCRIPTION.md
-- [ ] `tools/simulate_trip.py`: ruta + trajanje → GPS 1 Hz ravnomerno duž rute (sa malim šumom), akcelerometar 50 Hz (gravitacija + šum + udari u `--hits` sekundama). Služi za razvoj pre nego što imamo snimke sa telefona, i kao rezerva
-- [ ] `sample_data/routes/<ulica>.json`: bar jedna ruta kroz Niš (tačke sa OSM-a / geojson.io)
-- [ ] Kratak razvojni video bilo kog puta (može i sa interneta, samo lokalno, ne u git) + simulirana telemetrija → `sample_data/trips/dev1/` za Sprint 2
+- [x] `tools/simulate_trip.py`: ruta + trajanje → GPS 1 Hz ravnomerno duž rute (sa malim šumom), akcelerometar 50 Hz (gravitacija + šum + udari u `--hits` sekundama). Služi za razvoj pre nego što imamo snimke sa telefona, i kao rezerva
+- [x] `sample_data/routes/<ulica>.json`: bar jedna ruta kroz Niš (tačke sa OSM-a / geojson.io) → `bulevar-nemanjica.json` (1,94 km, OSRM nad OSM)
+- [x] Kratak razvojni video bilo kog puta (može i sa interneta, samo lokalno, ne u git) + simulirana telemetrija → `sample_data/trips/dev1/` za Sprint 2 (video sa Wikimedia Commons, CC BY-SA 4.0; izvor i komande u `sample_data/README.md`)
 
 ### FE
 - [ ] Osnovni layout (navigacija, stranice-prazne ljušture)
@@ -118,9 +118,9 @@ Razvoj je podeljen u 6 sprintova po ~1–1,5 nedelju. ML trening (Nikola) teče 
 - [ ] `services/detector.py`: `MockDetector` + `get_detector()`
 - [ ] `services/pipeline.py`: `sample_frames` (OpenCV), `process_trip`, čuvanje kadrova sa bbox-om
 - [ ] **[ML]** `services/fusion.py`: `locate_detection` + testovi (udar u prozoru / bez udara / bez akcelerometra)
-- [ ] **[ML]** `services/clustering.py`: `haversine_m`, `assign` + testovi (ista rupa iz 2 vožnje → 1 Damage; rupa i pukotina na 3 m → 2 Damage)
+- [ ] **[ML]** `services/clustering.py`: `haversine_m` ✔, `assign` + testovi (ista rupa iz 2 vožnje → 1 Damage; rupa i pukotina na 3 m → 2 Damage)
 - [ ] **[ML]** `services/scoring.py`: `severity`, `severity_level`, `priority` + testovi
-- [ ] `sample_data/trips/dev1/` (razvojni video + simulirana telemetrija)
+- [x] `sample_data/trips/dev1/` (razvojni video + simulirana telemetrija)
 - [ ] `tools/smoke.py` (AGENTS.md §4.4, korak 4): upload iz `sample_data/trips/<ime>`, čekanje obrade, ispis rezultata i precision/recall po `ground_truth.json`
 - [ ] `tools/seed.py --reset`
 

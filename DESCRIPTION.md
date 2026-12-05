@@ -314,3 +314,4 @@ _(Ispitanici, scenario, rezultati zadataka, SUS skor, citati iz otvorenih odgovo
 | 05.12.2026. | Jovan (+AI) | Pravila za kratke izveštaje po fazama (`reports/faza-N.md`, 2–4 strane, na zahtev) u AGENTS.md §10 | |
 | 05.12.2026. | Jovan (+AI) | Razvojni vs. finalni repo: `.gitattributes` (export-ignore za razvojne fajlove), tagovi po sprintu/fazi, README pisan za finalni repo | AGENTS.md §8.1 |
 | 05.12.2026. | Nikola (+AI) | Kostur backend-a: FastAPI, `GET /api/health`, podešavanja iz `.env`, `.gitignore`, prvi test | Faza 2, BE |
+| 05.12.2026. | Nikola (+AI) | Simulator telemetrije (`simulate_trip.py`), ruta Bulevar Nemanjića (OSM), razvojna vožnja `dev1`: dashcam video sa Wikimedia Commons (CC BY-SA 4.0) + simulirana telemetrija i ground truth | Faza 3, BE; `dev1` služi samo za proveru toka, ne za tačnost |
