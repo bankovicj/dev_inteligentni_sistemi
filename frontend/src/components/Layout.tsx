@@ -15,6 +15,7 @@ export default function Layout() {
         <NavLink to="/" className="brand">
           <img src="/icon.svg" alt="" width={24} height={24} />
           <span className="brand-name">RupAI</span>
+          <span className="brand-tagline">putna oštećenja</span>
         </NavLink>
         <nav className="nav">
           {NAV_ITEMS.map((item) => (

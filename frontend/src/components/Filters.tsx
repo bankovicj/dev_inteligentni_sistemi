@@ -35,18 +35,26 @@ export function toQuery(filters: MapFilters): DamageQuery {
   return query
 }
 
+/** How many filters differ from the defaults (shown on the mobile filter button). */
+export function activeFilterCount(filters: MapFilters): number {
+  return (Object.keys(DEFAULT_FILTERS) as (keyof MapFilters)[]).filter((k) => filters[k] !== DEFAULT_FILTERS[k])
+    .length
+}
+
 interface Props {
   value: MapFilters
   onChange: (value: MapFilters) => void
   /** Districts that have at least one damage (from reverse geocoding). */
   districts: string[]
+  /** On narrow screens the filters are folded away unless open. */
+  open: boolean
 }
 
-export default function Filters({ value, onChange, districts }: Props) {
+export default function Filters({ value, onChange, districts, open }: Props) {
   const set = <K extends keyof MapFilters>(key: K, v: MapFilters[K]) => onChange({ ...value, [key]: v })
 
   return (
-    <div className="filters">
+    <div className={open ? 'filters open' : 'filters'}>
       <label>
         Vrsta
         <select

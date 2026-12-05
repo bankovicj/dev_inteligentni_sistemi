@@ -3,11 +3,13 @@ import { useFetch } from '../hooks/useFetch'
 import { useInterval } from '../hooks/useInterval'
 
 const HEALTH_REFRESH_MS = 30_000
+// While the server is down, check more often so the badge turns back soon after it starts.
+const OFFLINE_REFRESH_MS = 5_000
 
 /** Shows which detector the server uses (real model or mock), or that the server is down. */
 export default function ModeBadge() {
   const health = useFetch(getHealth, [])
-  useInterval(health.reload, HEALTH_REFRESH_MS)
+  useInterval(health.reload, health.error ? OFFLINE_REFRESH_MS : HEALTH_REFRESH_MS)
 
   if (health.error) {
     return (

@@ -36,6 +36,10 @@ export function formatDistance(meters: number | null): string {
   return meters < 1000 ? `${formatNumber(meters)} m` : `${formatNumber(meters / 1000, 1)} km`
 }
 
+export function formatFileSize(bytes: number): string {
+  return bytes < 1024 * 1024 ? `${formatNumber(bytes / 1024)} KB` : `${formatNumber(bytes / 1024 / 1024, 1)} MB`
+}
+
 export function formatPercent(fraction: number): string {
   return `${Math.round(fraction * 100)} %`
 }

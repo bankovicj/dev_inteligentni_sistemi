@@ -204,7 +204,7 @@ Cilj: vožnje snimamo telefonom preko browser-a, sa pravim GPS-om i akcelerometr
 - [x] **BE** Čist start za demo: `seed --reset` + oba naša snimka kroz `tools.smoke`, jednom komandom ili kratkim uputstvom u README (uputstvo u README; imena foldera upisati kad snimci postoje)
 - [x] **BE** `tools.seed`: demo vožnje nemaju fajl telemetrije, pa im je `route` prazan i na `/trips/{id}` nema linije rute (FE tada mapu prilagođava detekcijama). Za lepši demo seed može da upiše i telemetriju duž ulica (vožnje voze delove jedne rute kroz svih 12 ulica, 29,9 km iz OSRM-a, `tools/seed_route.json`; oštećenje vide samo vožnje koje prođu pored njega, u trenutku prolaska)
 - [ ] **BE** Kalibracija parametara (§8 u ARCHITECTURE.md) na demo vožnjama; promene upisati u DESCRIPTION.md
-- [ ] **FE** Vizuelni identitet (logo, boje), prazna stanja, poruke o greškama, osnovni responsive
+- [x] **FE** Vizuelni identitet (logo, boje), prazna stanja, poruke o greškama, osnovni responsive
 - [ ] README finalnog repoa: provera da je samodovoljan (opis, pokretanje na Windows-u i Linux-u, snimanje telefonom, testovi), bez linkova ka razvojnim fajlovima (05.12.: `git archive` u prazan folder i pokretanje od nule po README-u na Linux-u prošlo: testovi, seed, server, smoke, FE build; ponoviti na kraju, i na Windows-u)
 - [ ] Prezentacija (10–15 min): problem → rešenje → arhitektura → AI komponente → demo uživo → rezultati → ograničenja
 - [ ] **Prezentacija nastavniku/drugim timovima**, beleženje primedbi u DESCRIPTION.md („Povratne informacije“)

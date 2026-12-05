@@ -1,12 +1,14 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { getDamages, getStats } from '../api/client'
 import type { DamageOut, DamageStatus } from '../api/types'
 import BaseMap from '../components/BaseMap'
 import DamageList from '../components/DamageList'
 import DamageMarker from '../components/DamageMarker'
-import Filters, { DEFAULT_FILTERS, toQuery, type MapFilters } from '../components/Filters'
+import Filters, { DEFAULT_FILTERS, activeFilterCount, toQuery, type MapFilters } from '../components/Filters'
 import FlyTo from '../components/FlyTo'
 import SeverityLegend from '../components/SeverityLegend'
+import StateMessage, { LoadError } from '../components/StateMessage'
 import StatsCards from '../components/StatsCards'
 import { useFetch } from '../hooks/useFetch'
 
@@ -21,6 +23,7 @@ async function loadDistricts(): Promise<string[]> {
 
 export default function MapPage() {
   const [filters, setFilters] = useState<MapFilters>(DEFAULT_FILTERS)
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [selected, setSelected] = useState<DamageOut | null>(null)
   const query = toQuery(filters)
   const damages = useFetch(() => getDamages(query), [JSON.stringify(query)])
@@ -28,20 +31,60 @@ export default function MapPage() {
   const districts = useFetch(loadDistricts, [])
 
   const list = damages.data ?? []
+  const activeFilters = activeFilterCount(filters)
+  const noDamagesAtAll = stats.data?.damages_total === 0
+
+  function retry() {
+    damages.reload()
+    stats.reload()
+    districts.reload()
+  }
 
   return (
     <div className="map-page">
       <aside className="map-sidebar">
         {stats.data && <StatsCards stats={stats.data} />}
-        <Filters value={filters} onChange={setFilters} districts={districts.data ?? []} />
+        <button type="button" className="filters-toggle" onClick={() => setFiltersOpen(!filtersOpen)}>
+          {filtersOpen ? 'Sakrij filtere' : 'Filteri'}
+          {activeFilters > 0 && ` (${activeFilters})`}
+        </button>
+        <Filters value={filters} onChange={setFilters} districts={districts.data ?? []} open={filtersOpen} />
         <h2>
           Prioriteti{damages.data && ` (${list.length})`}
           {damages.loading && <span className="muted small"> učitavanje…</span>}
         </h2>
-        {damages.error && <p className="error">{damages.error}</p>}
-        {damages.data && list.length === 0 && (
-          <p className="muted">Nema oštećenja za izabrane filtere.</p>
+        {damages.error && (
+          <LoadError what="Oštećenja" error={damages.error} status={damages.errorStatus} onRetry={retry} />
         )}
+        {damages.data && list.length === 0 && !damages.error &&
+          (noDamagesAtAll ? (
+            <StateMessage
+              title="Još nema oštećenja"
+              actions={
+                <>
+                  <Link to="/trips" className="button">
+                    Otpremi vožnju
+                  </Link>
+                  <Link to="/record" className="button secondary">
+                    Snimi telefonom
+                  </Link>
+                </>
+              }
+            >
+              Oštećenja se pojave na mapi kad se obradi prva vožnja.
+            </StateMessage>
+          ) : (
+            <StateMessage
+              title="Nema oštećenja za izabrane filtere"
+              actions={
+                activeFilters > 0 && (
+                  <button type="button" className="button secondary" onClick={() => setFilters(DEFAULT_FILTERS)}>
+                    Poništi filtere
+                  </button>
+                )
+              }
+            />
+          ))}
         <DamageList damages={list} selectedId={selected?.id ?? null} onSelect={setSelected} />
       </aside>
       <div className="map-area">

@@ -4,7 +4,7 @@ import { uploadTrip } from '../api/client'
 import type { Telemetry } from '../api/types'
 import ProgressBar from '../components/ProgressBar'
 import { download } from '../download'
-import { formatClock, formatDateTime, formatDuration, formatNumber } from '../format'
+import { formatClock, formatDateTime, formatDuration, formatFileSize, formatNumber } from '../format'
 import { useInterval } from '../hooks/useInterval'
 import { useCamera } from '../recording/useCamera'
 import { requestMotionPermission, useSensors } from '../recording/useSensors'
@@ -176,7 +176,7 @@ export default function RecordPage() {
           <p>
             {formatDuration(recording.durationS)} · {gpsPoints} GPS tačaka ·{' '}
             {recording.telemetry.accel?.length ?? 0} uzoraka akcelerometra ·{' '}
-            {formatNumber(recording.video.size / 1024 / 1024, 1)} MB
+            {formatFileSize(recording.video.size)}
           </p>
           {gpsPoints < 2 && (
             <p className="error">
