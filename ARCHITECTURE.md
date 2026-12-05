@@ -134,9 +134,11 @@ backend/
     export_trip.py       kopira vožnju iz baze (video + telemetrija) u sample_data/trips/<ime> da postane test vožnja
   ml/
     README.md            kako se trenira i evaluira
-    prepare_rdd2022.py   konverzija RDD2022 (Pascal VOC XML) → YOLO format, izbor podskupa
-    train.ipynb          Colab notebook: trening + evaluacija
-    data.yaml
+    prepare_rdd2022.py   stats (tabela + grafik po zemlji/klasi) i build: RDD2022 (Pascal VOC XML) → YOLO format, podskup, podela train/val/test po blokovima; piše data.yaml u izlazni folder
+    train.py             dotreniranje + evaluacija na test podeli → runs/<ime>/test_metrics.json
+    train.ipynb          Colab notebook: preuzimanje skupa, priprema, train.py, prikaz rezultata
+    requirements.txt     samo za trening (ultralytics)
+    datasets/, runs/     lokalno, nisu u git-u
   weights/best.pt
   tests/                 test_sensors.py, test_fusion.py, test_clustering.py, test_scoring.py, test_reports.py, test_api.py
   requirements.txt

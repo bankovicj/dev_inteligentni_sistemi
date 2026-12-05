@@ -114,6 +114,8 @@ Spisak svih zavisnosti sa jednom rečenicom „zašto“ dopisuje se ovde kad se
 | `pydantic-settings` | Čita podešavanja iz env promenljivih i `backend/.env` u tipizovan objekat, pa su svi parametri na jednom mestu |
 | `pytest` | Testovi backend-a i AI logike |
 | `httpx2` | Potreban FastAPI/Starlette `TestClient`-u za testove API-ja (nova Starlette verzija ga traži umesto starog `httpx`) |
+| `ultralytics` (samo `ml/`) | Trening, evaluacija (mAP, matrica konfuzije) i inferencija YOLO modela; povlači PyTorch |
+| `pillow`, `matplotlib` (samo `ml/`) | Smanjivanje velikih slika pri pripremi skupa i grafik statistike skupa; obe već dolaze uz Ultralytics |
 
 ---
 
@@ -125,7 +127,43 @@ Spisak svih zavisnosti sa jednom rečenicom „zašto“ dopisuje se ovde kad se
 | Kaggle/Roboflow pothole skupovi | Stotine do par hiljada slika, samo klasa „rupa“ | Mnogo izraženih rupa | Mali, različit kvalitet, često nisu iz perspektive vozila | Opciono, za dopunu klase D40 |
 | **Naši snimci** (Niš ili drugde) | 2 vožnje iste ulice sa nekoliko jasno vidljivih rupa, snimljene preko `/record` | Pravi uslovi + prava telemetrija; pokazuje da ceo lanac radi | Mali uzorak; ručno popisivanje oštećenja (`ground_truth.json`) | **Test skup za MVP** (O9); ne ulazi u trening |
 
-**Izbor podskupa RDD2022:** _(popuniti u fazi 3: koje zemlje, koliko slika po klasi, podela train/val/test i zašto)_. Početna ideja je da se uzmu Češka i Norveška (evropski putevi, najsličniji našim) i Japan (najveći i najkvalitetniji deo), uz dopunu primerima rupa iz Indije.
+### 6.1 Analiza RDD2022
+
+Preuzet je ceo skup (13,3 GB, figshare). Licenca slika je **CC BY-SA 4.0** (zvanični GitHub autora). Oznake postoje samo za `train` deo svake zemlje; zvanične test slike (takmičenje CRDDC'2022) nemaju oznake, pa svoj val i test pravimo iz `train` dela.
+
+| Zemlja | Slike | Sa oštećenjem | D00 uzdužna | D10 poprečna | D20 mrežasta | D40 rupa | Ostale oznake (ne koristimo) |
+|---|---|---|---|---|---|---|---|
+| China_Drone | 2401 | 1919 | 1426 | 1263 | 293 | 86 | Repair 769, Block crack 3 |
+| China_MotorBike | 1977 | 1934 | 2678 | 1096 | 641 | 235 | Repair 277 |
+| Czech | 2829 | 1072 | 988 | 399 | 161 | 197 | – |
+| India | 7706 | 3223 | 1555 | 68 | 2021 | 3187 | D44 1062, D01 179, D43 57, D11 45, D50 28 |
+| Japan | 10506 | 7900 | 4049 | 3979 | 6199 | 2243 | D44 3995, D50 3553, D43 736 |
+| Norway | 8161 | 2914 | 8570 | 1730 | 468 | 461 | – |
+| United_States | 4805 | 4805 | 6750 | 3295 | 834 | 135 | – |
+| **Ukupno** | **38385** | **23767** | **26016** | **11830** | **10617** | **6544** | |
+
+![RDD2022 po zemlji i klasi](backend/ml/rdd2022_stats.png)
+
+Zapažanja:
+- **Rupa (D40) ima najmanje** (6 544 instance, 4× manje od D00), a skoro polovina je iz Indije. Bez Indije model bi video malo rupa, a rupe su nam najvažnija klasa.
+- Slike su različitih dimenzija: 600×600 (Japan, Češka), 720×720 (Indija), 512×512 (Kina), 640×640 (SAD), a norveške su ~4000×2000. Norveške smanjujemo na 1280 px po dužoj strani.
+- U Češkoj (62 %), Norveškoj (64 %) i Indiji (58 %) većina slika nema nijedno oštećenje.
+- Kina ima snimke iz drona i sa motocikla, a SAD slike iz Google Street View-a; perspektiva se razlikuje od telefona na šoferšajbni.
+
+### 6.2 Izabrani podskup
+
+- **Zemlje:** Češka i Norveška (evropski putevi, najsličniji našim), Japan (najveći i najujednačeniji deo) i Indija (najviše rupa). Kina i SAD su izostavljene zbog drugačije perspektive kamere i malo rupa.
+- **Slike:** sve sa bar jednim od 4 oštećenja + 10 % slika bez oštećenja (pozadina, uči model da ne vidi rupu svuda).
+- **Podela 80/10/10 po blokovima od 50 uzastopnih slika** (O11), seed 42.
+
+| Deo | Slike | D00 | D10 | D20 | D40 |
+|---|---|---|---|---|---|
+| train | 13 340 | 12 203 | 5 005 | 7 099 | 4 839 |
+| val | 1 598 | 1 480 | 572 | 880 | 610 |
+| test | 1 681 | 1 479 | 599 | 870 | 639 |
+| **ukupno** | **16 619** | | | | |
+
+Skup pravi `backend/ml/prepare_rdd2022.py build` (≈ 1 min, 1,8 GB).
 
 ---
 
@@ -196,7 +234,19 @@ Format: **Odluka → Zašto → Alternative → Posledica.**
 - **Posledica:** Računar mora biti upaljen dok se snima. Link je javan dok ngrok radi, pa se gasi posle snimanja. Za stvarnu upotrebu sledeći korak je deploy (dalji rad).
 - **Postavka u timu:** BE (sa YOLO obradom) radi na jačem laptopu, a FE i `/record` na drugom. Telefon vidi samo FE (jedan ngrok tunel), a Vite proxy prosleđuje zahteve BE laptopu preko lokalne mreže. Ako laptopovi nisu u istoj mreži, BE dobija drugi tunel na nalogu drugog člana, jer besplatan ngrok dozvoljava jednog agenta po nalogu. Uputstvo je u AGENTS.md §4.6.
 
-_(Nove odluke dodavati kao O11, O12, ...)_
+### O11. Podela skupa po blokovima uzastopnih slika
+- **Odluka:** Train/val/test (80/10/10) se ne deli po pojedinačnim slikama, nego po blokovima od 50 uzastopnih slika iste zemlje; ceo blok ide u isti deo.
+- **Zašto:** RDD2022 slike su kadrovi iz vožnji, pa su susedne slike skoro iste (isti put, isto oštećenje, pomereno par metara). Nasumična podela bi stavila gotovo isti kadar i u train i u test, i model bi na testu „prepoznavao“ već viđeno, pa bi mAP bio previše dobar.
+- **Alternative:** Nasumična podela (jednostavnija, ali optimistična procena); podela po zemljama (test na neviđenoj zemlji je najstroži, ali bismo izgubili deo podataka za trening).
+- **Posledica:** mAP na našem test delu je pošteniji. Blok od 50 je procena; tačne granice vožnji u RDD2022 nisu označene.
+
+### O12. Trening na Colab-u ili na računaru sa grafičkom, ista skripta
+- **Odluka:** Logika treninga je u `ml/train.py`; Colab notebook samo preuzima skup i poziva skriptu.
+- **Zašto:** Na CPU-u jedna epoha punog skupa traje ~30 min (izmereno na mini-skupu), pa je potreban GPU. Besplatni Colab GPU je prvi izbor; ako ne bude dovoljan (ograničeno vreme sesije), konačni trening se pokreće istom komandom na drugom računaru sa NVIDIA grafičkom karticom (Nikola).
+- **Posledica:** Rezultat ne zavisi od toga gde je trening rađen; `test_metrics.json` ima isti format.
+- **Napomena:** Pored `yolo11n` dostupan je i noviji `yolo26n` (Ultralytics 8.4), koji se reklamira kao brži na CPU-u; može se uporediti u E2 promenom `--model`.
+
+_(Nove odluke dodavati kao O13, O14, ...)_
 
 ---
 
@@ -206,7 +256,7 @@ _(Nove odluke dodavati kao O11, O12, ...)_
 
 | Eksperiment | Podaci (train/val/test) | Model | Epohe | mAP50 | mAP50-95 | P | R | Napomena |
 |---|---|---|---|---|---|---|---|---|
-| E1 – bazni | _TBD_ | yolo11n | 30 | | | | | provera toka |
+| E1 – bazni | 13 340 / 1 598 / 1 681 (§6.2) | yolo11n | 30 | | | | | provera toka |
 | E2 – konačni | _TBD_ | | | | | | | |
 | E3 – + Niš kadrovi | _TBD_ | | | | | | | opciono |
 
@@ -315,3 +365,4 @@ _(Ispitanici, scenario, rezultati zadataka, SUS skor, citati iz otvorenih odgovo
 | 05.12.2026. | Jovan (+AI) | Razvojni vs. finalni repo: `.gitattributes` (export-ignore za razvojne fajlove), tagovi po sprintu/fazi, README pisan za finalni repo | AGENTS.md §8.1 |
 | 05.12.2026. | Nikola (+AI) | Kostur backend-a: FastAPI, `GET /api/health`, podešavanja iz `.env`, `.gitignore`, prvi test | Faza 2, BE |
 | 05.12.2026. | Nikola (+AI) | Simulator telemetrije (`simulate_trip.py`), ruta Bulevar Nemanjića (OSM), razvojna vožnja `dev1`: dashcam video sa Wikimedia Commons (CC BY-SA 4.0) + simulirana telemetrija i ground truth | Faza 3, BE; `dev1` služi samo za proveru toka, ne za tačnost |
+| 05.12.2026. | Nikola (+AI) | Preuzet RDD2022 i analiziran (tabela i grafik po zemlji i klasi, licenca CC BY-SA 4.0); `prepare_rdd2022.py` (XML → YOLO, podskup CZ+NO+JP+IN, podela po blokovima), `train.py` i Colab notebook; tok treninga proveren lokalno na CPU-u (mini-skup, 2 epohe, brojevi nisu značajni) | Faza 3, ML; O11, O12. Bazni trening (E1) na GPU-u još nije pokrenut |
