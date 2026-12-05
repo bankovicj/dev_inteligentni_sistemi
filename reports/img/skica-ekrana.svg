@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 860" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12" fill="#1f2933">
+  <style>
+    .frame { fill: #ffffff; stroke: #52606d; stroke-width: 1.5; }
+    .box { fill: #f5f7fa; stroke: #9aa5b1; stroke-width: 1; }
+    .bar { fill: #1f2933; }
+    .navt { fill: #ffffff; font-size: 11px; }
+    .title { font-size: 15px; font-weight: 600; }
+    .cap { font-size: 11px; fill: #52606d; }
+    .small { font-size: 10px; fill: #52606d; }
+    .btn { fill: #1f2933; }
+    .btnt { fill: #ffffff; font-size: 10px; }
+    .road { stroke: #cbd2d9; stroke-width: 6; fill: none; stroke-linecap: round; }
+  </style>
+
+  <rect width="1240" height="860" fill="#e4e7eb"/>
+
+  <!-- ============ 1. MAPA ============ -->
+  <text x="20" y="26" class="title">1. Mapa oštećenja ( / )</text>
+  <rect x="20" y="36" width="590" height="380" class="frame"/>
+  <rect x="20" y="36" width="590" height="28" class="bar"/>
+  <text x="32" y="55" class="navt" font-weight="700">RupAI</text>
+  <text x="90" y="55" class="navt">Mapa · Vožnje · Detekcija · Snimanje</text>
+  <rect x="490" y="42" width="112" height="16" rx="8" fill="#52606d"/>
+  <text x="500" y="54" class="navt" font-size="10">Detektor: YOLO</text>
+
+  <!-- stat cards -->
+  <rect x="30" y="74" width="100" height="40" class="box"/><text x="38" y="90" class="small">Oštećenja</text><text x="38" y="107" font-size="14" font-weight="600">37</text>
+  <rect x="138" y="74" width="100" height="40" class="box"/><text x="146" y="90" class="small">Visoka ozbilj.</text><text x="146" y="107" font-size="14" font-weight="600" fill="#c62828">9</text>
+  <rect x="246" y="74" width="100" height="40" class="box"/><text x="254" y="90" class="small">Prijavljeno</text><text x="254" y="107" font-size="14" font-weight="600">5</text>
+  <rect x="354" y="74" width="100" height="40" class="box"/><text x="362" y="90" class="small">Vožnje</text><text x="362" y="107" font-size="14" font-weight="600">4</text>
+
+  <!-- filters -->
+  <rect x="30" y="122" width="424" height="24" class="box"/>
+  <text x="38" y="138" class="small">Filteri: [Vrsta ▾]  [Min. ozbiljnost ▾]  [Status ▾]  [Opština ▾]  ☑ samo potvrđeno</text>
+
+  <!-- map -->
+  <rect x="30" y="152" width="424" height="254" fill="#eef2f6" stroke="#9aa5b1"/>
+  <path class="road" d="M30 300 C 140 280, 260 260, 454 220"/>
+  <path class="road" d="M180 152 L 230 406"/>
+  <path class="road" d="M30 200 L 454 360"/>
+  <circle cx="120" cy="288" r="7" fill="#c62828"/>
+  <circle cx="214" cy="330" r="7" fill="#ef6c00"/>
+  <circle cx="300" cy="248" r="7" fill="#2e7d32"/>
+  <circle cx="370" cy="320" r="7" fill="#c62828"/>
+  <circle cx="200" cy="210" r="7" fill="#2e7d32"/>
+  <!-- popup -->
+  <rect x="300" y="160" width="146" height="62" fill="#ffffff" stroke="#52606d"/>
+  <text x="308" y="176" font-size="11" font-weight="600">Udarna rupa · visoka</text>
+  <text x="308" y="191" class="small">Bulevar Nemanjića</text>
+  <text x="308" y="205" class="small">2 vožnje · potvrđeno udarom</text>
+  <text x="308" y="217" font-size="10" fill="#1565c0">Detalj →</text>
+  <line x1="370" y1="222" x2="370" y2="312" stroke="#52606d" stroke-dasharray="3 3"/>
+  <!-- legend -->
+  <rect x="38" y="378" width="160" height="20" fill="#ffffff" stroke="#cbd2d9"/>
+  <circle cx="48" cy="388" r="4" fill="#2e7d32"/><text x="55" y="392" class="small">niska</text>
+  <circle cx="94" cy="388" r="4" fill="#ef6c00"/><text x="101" y="392" class="small">srednja</text>
+  <circle cx="148" cy="388" r="4" fill="#c62828"/><text x="155" y="392" class="small">visoka</text>
+
+  <!-- priority list -->
+  <rect x="462" y="74" width="138" height="332" class="box"/>
+  <text x="470" y="92" font-weight="600">Prioriteti</text>
+  <g font-size="10">
+    <rect x="468" y="100" width="126" height="44" fill="#ffffff" stroke="#cbd2d9"/>
+    <rect x="468" y="100" width="4" height="44" fill="#c62828"/>
+    <text x="478" y="115">1. Udarna rupa</text><text x="478" y="128" class="small">Bul. Nemanjića</text><text x="478" y="140" class="small">prioritet 74</text>
+    <rect x="468" y="150" width="126" height="44" fill="#ffffff" stroke="#cbd2d9"/>
+    <rect x="468" y="150" width="4" height="44" fill="#c62828"/>
+    <text x="478" y="165">2. Udarna rupa</text><text x="478" y="178" class="small">Vizantijski bul.</text><text x="478" y="190" class="small">prioritet 69</text>
+    <rect x="468" y="200" width="126" height="44" fill="#ffffff" stroke="#cbd2d9"/>
+    <rect x="468" y="200" width="4" height="44" fill="#ef6c00"/>
+    <text x="478" y="215">3. Mrežasta pukotina</text><text x="478" y="228" class="small">Ul. Obrenovićeva</text><text x="478" y="240" class="small">prioritet 52</text>
+    <rect x="468" y="250" width="126" height="44" fill="#ffffff" stroke="#cbd2d9"/>
+    <rect x="468" y="250" width="4" height="44" fill="#2e7d32"/>
+    <text x="478" y="265">4. Uzdužna pukotina</text><text x="478" y="278" class="small">Ul. Vožda Karađorđa</text><text x="478" y="290" class="small">prioritet 24</text>
+    <text x="478" y="312" class="small">… klik centrira mapu</text>
+  </g>
+  <text x="20" y="432" class="cap">Dispečer vidi sva oštećenja, filtrira ih i kreće od vrha liste prioriteta.</text>
+
+  <!-- ============ 2. DETALJ ============ -->
+  <text x="630" y="26" class="title">2. Detalj oštećenja ( /damages/:id )</text>
+  <rect x="630" y="36" width="590" height="380" class="frame"/>
+  <rect x="630" y="36" width="590" height="28" class="bar"/>
+  <text x="642" y="55" class="navt" font-weight="700">RupAI</text>
+  <text x="700" y="55" class="navt">Mapa · Vožnje · Detekcija · Snimanje</text>
+
+  <!-- image with bbox -->
+  <rect x="642" y="76" width="270" height="160" fill="#cbd2d9" stroke="#9aa5b1"/>
+  <path d="M642 236 L 740 140 L 815 140 L 912 236 Z" fill="#9aa5b1"/>
+  <rect x="752" y="176" width="58" height="30" fill="none" stroke="#c62828" stroke-width="2.5"/>
+  <rect x="752" y="164" width="76" height="12" fill="#c62828"/>
+  <text x="755" y="173" fill="#ffffff" font-size="9">udarna rupa 0,81</text>
+  <text x="648" y="90" class="small">Kadar sa okvirom (najbolja detekcija)</text>
+
+  <!-- data -->
+  <text x="926" y="88" font-size="14" font-weight="600">Udarna rupa</text>
+  <rect x="926" y="96" width="68" height="16" rx="8" fill="#c62828"/><text x="934" y="108" fill="#ffffff" font-size="10">visoka 72</text>
+  <rect x="1000" y="96" width="78" height="16" rx="8" fill="#1565c0"/><text x="1008" y="108" fill="#ffffff" font-size="10">prijavljeno</text>
+  <g class="small">
+    <text x="926" y="132">Ulica: Bulevar Nemanjića (Medijana)</text>
+    <text x="926" y="148">Prioritet: 68 / 100 · tip puta: sekundarni</text>
+    <text x="926" y="164">Detekcija: 4 u 2 vožnje</text>
+    <text x="926" y="180">Potvrđeno udarom: da (7,9 m/s²)</text>
+    <text x="926" y="196">Prvi put: 01.12.2026. · poslednji: 05.12.2026.</text>
+  </g>
+  <rect x="926" y="208" width="150" height="22" class="box"/><text x="934" y="223" class="small">Status: [Prijavljeno ▾]</text>
+
+  <!-- report -->
+  <rect x="642" y="248" width="566" height="100" class="box"/>
+  <text x="652" y="266" font-weight="600">Prijava nadležnima</text>
+  <rect x="770" y="255" width="72" height="15" rx="7" fill="#52606d"/><text x="778" y="266" fill="#ffffff" font-size="9">automatski</text>
+  <g class="small">
+    <text x="652" y="284">Predmet: Prijava oštećenja kolovoza – Bulevar Nemanjića, Medijana</text>
+    <text x="652" y="298">Vrsta oštećenja: udarna rupa · Ozbiljnost: visoka (72/100), prioritet 68/100</text>
+    <text x="652" y="312">Preporuka: hitna sanacija udarne rupe, privremeno obeležiti mesto …</text>
+  </g>
+  <rect x="652" y="322" width="72" height="18" rx="3" class="btn"/><text x="666" y="335" class="btnt">Kopiraj</text>
+  <rect x="730" y="322" width="90" height="18" rx="3" class="btn"/><text x="740" y="335" class="btnt">Preuzmi .txt</text>
+  <rect x="826" y="322" width="112" height="18" rx="3" fill="#52606d"/><text x="834" y="335" class="btnt">Generiši ponovo</text>
+
+  <!-- detections history -->
+  <text x="642" y="368" font-weight="600">Istorija detekcija</text>
+  <text x="642" y="384" class="small">05.12. 10:01 · vožnja #3 · 0,81 · udar 7,9 m/s²</text>
+  <text x="642" y="398" class="small">01.12. 09:12 · vožnja #1 · 0,64 · bez udara</text>
+  <text x="630" y="432" class="cap">Sve o jednom oštećenju na jednom mestu: dokaz (slika, udar, vožnje), ocena i prijava.</text>
+
+  <!-- ============ 3. VOŽNJE ============ -->
+  <text x="20" y="466" class="title">3. Vožnje i otpremanje ( /trips )</text>
+  <rect x="20" y="476" width="590" height="340" class="frame"/>
+  <rect x="20" y="476" width="590" height="28" class="bar"/>
+  <text x="32" y="495" class="navt" font-weight="700">RupAI</text>
+  <text x="90" y="495" class="navt">Mapa · Vožnje · Detekcija · Snimanje</text>
+
+  <rect x="32" y="516" width="566" height="96" class="box"/>
+  <text x="42" y="534" font-weight="600">Nova vožnja</text>
+  <rect x="42" y="544" width="170" height="22" fill="#ffffff" stroke="#9aa5b1"/><text x="50" y="559" class="small">Video: video.mp4</text>
+  <rect x="220" y="544" width="170" height="22" fill="#ffffff" stroke="#9aa5b1"/><text x="228" y="559" class="small">Telemetrija: telemetry.json</text>
+  <rect x="398" y="544" width="190" height="22" fill="#ffffff" stroke="#9aa5b1"/><text x="406" y="559" class="small">Naziv: Bulevar – jutro</text>
+  <rect x="42" y="574" width="130" height="22" fill="#ffffff" stroke="#9aa5b1"/><text x="50" y="589" class="small">Pomeraj videa (s): 0</text>
+  <rect x="508" y="574" width="80" height="22" rx="3" class="btn"/><text x="526" y="589" class="btnt">Otpremi</text>
+
+  <g font-size="11">
+    <text x="32" y="636" font-weight="600">Moje vožnje</text>
+    <rect x="32" y="644" width="566" height="44" fill="#ffffff" stroke="#cbd2d9"/>
+    <text x="42" y="661">Bulevar Nemanjića – drugi prolaz</text><text x="42" y="678" class="small">u obradi…</text>
+    <rect x="300" y="662" width="220" height="8" fill="#e4e7eb"/><rect x="300" y="662" width="140" height="8" fill="#1565c0"/>
+    <text x="528" y="670" class="small">64 %</text>
+
+    <rect x="32" y="694" width="566" height="44" fill="#ffffff" stroke="#cbd2d9"/>
+    <text x="42" y="711">Bulevar Nemanjića – jutro</text>
+    <text x="42" y="728" class="small">obrađeno · 2:04 min · 1,8 km · 17 detekcija · 5 novih oštećenja · 1 auto-prijava</text>
+
+    <rect x="32" y="744" width="566" height="44" fill="#ffffff" stroke="#cbd2d9"/>
+    <text x="42" y="761">Probna vožnja</text>
+    <text x="42" y="778" class="small" fill="#c62828">greška: telemetrija nema GPS tačke</text>
+  </g>
+  <text x="20" y="832" class="cap">Otpremanje snimka i praćenje obrade; klik na vožnju prikazuje rutu i detekcije na mapi.</text>
+
+  <!-- ============ 4. SNIMANJE (telefon) ============ -->
+  <text x="630" y="466" class="title">4. Snimanje telefonom ( /record )</text>
+  <rect x="660" y="486" width="400" height="230" rx="22" fill="#1f2933"/>
+  <rect x="680" y="500" width="360" height="202" fill="#52606d"/>
+  <path d="M680 702 L 820 580 L 900 580 L 1040 702 Z" fill="#9aa5b1"/>
+  <ellipse cx="868" cy="650" rx="26" ry="9" fill="#616e7c"/>
+  <rect x="690" y="510" width="150" height="58" rx="4" fill="#000000" fill-opacity="0.55"/>
+  <text x="698" y="526" fill="#ffffff" font-size="11">● REC 01:23</text>
+  <text x="698" y="541" fill="#ffffff" font-size="10">GPS: ±4 m · 83 tačke</text>
+  <text x="698" y="556" fill="#ffffff" font-size="10">Akcelerometar: 60 Hz</text>
+  <rect x="948" y="510" width="82" height="22" rx="4" fill="#ef6c00"/>
+  <text x="966" y="525" fill="#ffffff" font-size="11" font-weight="700">udar!</text>
+  <circle cx="1000" cy="660" r="24" fill="#c62828" stroke="#ffffff" stroke-width="3"/>
+  <rect x="991" y="651" width="18" height="18" fill="#ffffff"/>
+  <text x="1080" y="520" class="small">Tok:</text>
+  <text x="1080" y="536" class="small">1. Dozvoli pristup</text>
+  <text x="1080" y="552" class="small">2. Start</text>
+  <text x="1080" y="568" class="small">3. Vožnja</text>
+  <text x="1080" y="584" class="small">4. Stop → naziv</text>
+  <text x="1080" y="600" class="small">5. Otpremanje</text>
+  <text x="1080" y="616" class="small">6. Obrada na serveru</text>
+  <text x="630" y="740" class="cap">Telefon u držaču snima video, GPS i akcelerometar u browser-u, bez instalacije</text>
+  <text x="630" y="755" class="cap">aplikacije. Posle „Stop“ vožnja se sama otprema na server i obrađuje.</text>
+
+  <text x="1220" y="850" class="small" text-anchor="end">RupAI · skica ekrana (wireframe), faza 2 · podaci su ilustrativni</text>
+</svg>
