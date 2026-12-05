@@ -132,7 +132,7 @@ MVP pokazuje AI deo: od snimka do rangirane liste i gotove prijave. Za stvarnu u
 
 | Uloga | Ko | Šta može |
 |---|---|---|
-| Vozač | Službena i komunalna vozila, gradski prevoz, taksi ili dostava po dogovoru, volonteri | Samo da snima i otprema; vidi svoje vožnje |
+| Vozač | Službena i komunalna vozila, gradski prevoz, taksi ili dostava po dogovoru, volonteri | Samo da snima i otprema (ili to umesto njega radi namenska kamera u vozilu); vidi svoje vožnje |
 | Dispečer | Služba održavanja puteva | Sve nad oštećenjima: odbacivanje, prijave, statusi, dodela ekipi |
 | Ekipa ili izvođač | Ljudi na terenu | Vidi naloge koji su joj dodeljeni; označava „popravljeno“ uz fotografiju posle popravke |
 | Rukovodilac | Uprava, grad | Pregled, statistika po opštinama i mesecima, podešavanje pragova za automatsku prijavu |
@@ -146,7 +146,13 @@ MVP pokazuje AI deo: od snimka do rangirane liste i gotove prijave. Za stvarnu u
   - telefon vozača se jednom upari sa nalogom preko QR koda, da se u vozilu ne kuca lozinka;
   - beleži se ko je i kada promenio status.
 - **Snimanje:**
-  - aplikacija sama počinje da snima kad vozilo krene;
+  - **namenske kamere na službenim vozilima grada** umesto kamere telefona, na primer na vozilima komunalnih službi i čistoće i na drugim javnim vozilima:
+    - kamera je trajno ugrađena, sa napajanjem iz vozila, i snima čim vozilo krene; vozač ništa ne radi;
+    - GPS i akcelerometar daje sama kamera (mnoge auto-kamere ih već imaju) ili telefon sa kojim je povezana preko Wi-Fi-ja ili Bluetooth-a; telefon ili modul u vozilu šalje video i telemetriju na server;
+    - ugao i visina kamere su uvek isti, pa se razmak „kamera vidi, točak udari“ podesi jednom po vozilu, a hauba ne ulazi u kadar;
+    - komunalna vozila svakodnevno prolaze iste ulice, pa se nova oštećenja brzo otkrivaju, a „verovatno popravljeno“ brzo potvrđuje;
+    - server se ne menja: vožnja je i dalje par video + telemetrija u istom formatu, bez obzira na to da li dolazi sa telefona ili sa kamere;
+  - aplikacija na telefonu sama počinje da snima kad vozilo krene;
   - detekcija radi na telefonu, pa se šalju samo nalazi sa isečcima, a ne ceo video;
   - podaci se šalju u delovima, pa prekid veze ne gubi vožnju.
 - **Prijave:**
@@ -514,4 +520,4 @@ _(Ispitanici, scenario, rezultati zadataka, SUS skor, citati iz otvorenih odgovo
 | 05.12.2026. | Jovan (+AI) | FE za „verovatno popravljeno“ (O14, ugovor 0.4.0): tipovi `missed_trips` i `fixed_suggested`; oznaka „verovatno popravljeno“ u listi, popup-u i na detalju; marker sa isprekidanim zelenim obodom i bledim punjenjem (i u legendi); filter „Samo verovatno popravljena“; na detalju kartica sa brojem vožnji koje su prošle bez detekcije i dugme „Potvrdi: popravljeno“. Provereno nad seed podacima: filter daje 2 oštećenja, potvrda prebacuje #32 u `fixed` i ono nestaje sa podrazumevane mape | Status se menja samo potvrdom dispečera, kako O14 i traži. Nema dugmeta „nije popravljeno“: brojač se sam vraća na 0 kad sledeća vožnja ponovo vidi oštećenje |
 | 05.12.2026. | Jovan (+AI) | Radna verzija izveštaja za fazu 4 (`reports/faza-4.md`): šta MVP radi, arhitektura u jednoj slici (`reports/img/arhitektura.svg`), AI komponente sa stanjem, funkcionalnosti po korisnicima, dva snimka ekrana sa demo podacima, provera sistema, ograničenja i koraci do konačne verzije | Brojevi su uzeti samo iz ovog dokumenta. Tabele rezultata modela (§8.1), naših snimaka (§8.2) i primedbi sa prezentacije (§10) su ostavljene prazne sa oznakom ⚠, jer još nisu izmerene; međuprovera posle 10 epoha je navedena uz napomenu da nije konačni rezultat |
 | 05.12.2026. | Jovan (+AI) | FE dopune pred testiranje kod korisnika: u listi oznaka „automatski“ za automatski prijavljena oštećenja (scenario faze 5 ima zadatak „nađi automatski prijavljena“); izbor redosleda liste (prioritet, ozbiljnost, najskorije viđena; stavka prikazuje vrednost po kojoj se sortira); panel „Ulice sa najviše oštećenja“ iz statistike, gde klik izabere najhitnije oštećenje te ulice (API nema filter po ulici, pa se bira iz učitane liste). Pokretanje od nule na Windows-u (Git Bash) po README-u, iz `git archive` u prazan folder: instalacija, 160 testova, server, seed, smoke (snimak iz `/record`), `npm install`, build, dev server i stranice bez grešaka | U README-u blok „Testovi“ nije radio kad se pokrene redom (`cd frontend` posle `cd backend`); ispravljen. Toplotna mapa (opciono) nije rađena: tražila bi novu biblioteku, a panel ulica odgovara na isto pitanje („gde je najgore“) |
-| 05.12.2026. | Nikola (+AI) | Opis korišćenja: radni tok MVP-a po ulogama (§4.1), značenje statusa i oznaka (§4.2), kako bi izgledao pravi proizvod: uloge, prijavljivanje, slanje prijava, server, privatnost (§4.3); pitanje za odbranu „ko koristi sistem i gde ide prijava“ | Na pitanje iz tima „ko prijavljuje i gde“: u MVP-u prijava je gotov tekst koji dispečer prosleđuje, a slanje i uloge su svesno van opsega |
+| 05.12.2026. | Nikola (+AI) | Opis korišćenja: radni tok MVP-a po ulogama (§4.1), značenje statusa i oznaka (§4.2), kako bi izgledao pravi proizvod: uloge, prijavljivanje, slanje prijava, server, privatnost (§4.3); pitanje za odbranu „ko koristi sistem i gde ide prijava“ | Na pitanje iz tima „ko prijavljuje i gde“: u MVP-u prijava je gotov tekst koji dispečer prosleđuje, a slanje i uloge su svesno van opsega. Dodate i namenske kamere na službenim vozilima grada kao izvor snimaka u pravom proizvodu |
