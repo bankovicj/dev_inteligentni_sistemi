@@ -167,10 +167,10 @@ Cilj: vožnje snimamo telefonom preko browser-a, sa pravim GPS-om i akcelerometr
 ### Sprint 4 – Pravi model
 
 **BE**
-- [ ] **[ML]** Konačni trening, tj. dotreniranje unapred istreniranog YOLO-a (COCO težine) na izabranom podskupu RDD2022 (Colab GPU, 80–100 epoha, augmentacije po podrazumevanim postavkama Ultralytics-a) (notebook je podešen za E2: 100 epoha, `NAME = "e2-final"`, `RESUME` za nastavak posle prekida; ~6 h na Colab-u)
-- [ ] **[ML]** Evaluacija na test skupu: mAP50, mAP50-95, precision/recall po klasi, matrica konfuzije → DESCRIPTION.md
+- [x] **[ML]** Konačni trening, tj. dotreniranje unapred istreniranog YOLO-a (COCO težine) na izabranom podskupu RDD2022 (Colab GPU, 80–100 epoha, augmentacije po podrazumevanim postavkama Ultralytics-a) (E2: 100 epoha, `e2-final`; model u `backend/weights/best.pt`)
+- [x] **[ML]** Evaluacija na test skupu: mAP50, mAP50-95, precision/recall po klasi, matrica konfuzije → DESCRIPTION.md (E2: mAP50 0,475, rupe 0,483; analiza praga 0,25/0,35/0,5)
 - [ ] **[ML]** Test na naša 2 snimka: `tools.smoke` sa `DETECTOR=yolo` → TP/FP/FN, precision, recall naspram `ground_truth.json` → DESCRIPTION.md §8.2; izdvojiti primere grešaka (senke, šahtovi, zakrpe)
-- [ ] **[ML]** Podesiti `DETECTION_CONF` na našim snimcima (npr. 0,25 / 0,35 / 0,5) i zapisati kompromis precision–recall (na test podeli RDD2022 urađeno za E1, podrazumevano spušteno na 0,25; ostaje provera na našim snimcima)
+- [ ] **[ML]** Podesiti `DETECTION_CONF` na našim snimcima (npr. 0,25 / 0,35 / 0,5) i zapisati kompromis precision–recall (na test podeli RDD2022 urađeno za E1 i E2, podrazumevano 0,25; ostaje provera na našim snimcima)
 - [ ] **[ML]** (opciono) Ako je recall za rupe slab: dodati javni pothole skup (Kaggle/Roboflow) u trening i uporediti pre/posle. Kadrovi iz naša 2 test snimka ne idu u trening
 - [x] `YoloDetector` u `services/detector.py`; `DETECTOR=yolo` radi end-to-end (provereno sa COCO `yolo11n.pt`, ista mreža; sa našim `best.pt` se samo zameni fajl)
 - [x] `POST /api/detect`

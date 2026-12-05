@@ -1,0 +1,98 @@
+{
+ "0.25": {
+  "longitudinal_crack": {
+   "precision": 0.645,
+   "recall": 0.331,
+   "gt": 1479,
+   "det": 763
+  },
+  "transverse_crack": {
+   "precision": 0.634,
+   "recall": 0.334,
+   "gt": 599,
+   "det": 320
+  },
+  "alligator_crack": {
+   "precision": 0.706,
+   "recall": 0.572,
+   "gt": 870,
+   "det": 704
+  },
+  "pothole": {
+   "precision": 0.656,
+   "recall": 0.399,
+   "gt": 639,
+   "det": 390
+  },
+  "ukupno": {
+   "precision": 0.665,
+   "recall": 0.402,
+   "gt": 3587,
+   "det": 2177
+  }
+ },
+ "0.35": {
+  "longitudinal_crack": {
+   "precision": 0.741,
+   "recall": 0.247,
+   "gt": 1479,
+   "det": 494
+  },
+  "transverse_crack": {
+   "precision": 0.71,
+   "recall": 0.19,
+   "gt": 599,
+   "det": 162
+  },
+  "alligator_crack": {
+   "precision": 0.786,
+   "recall": 0.5,
+   "gt": 870,
+   "det": 552
+  },
+  "pothole": {
+   "precision": 0.766,
+   "recall": 0.327,
+   "gt": 639,
+   "det": 274
+  },
+  "ukupno": {
+   "precision": 0.759,
+   "recall": 0.313,
+   "gt": 3587,
+   "det": 1482
+  }
+ },
+ "0.5": {
+  "longitudinal_crack": {
+   "precision": 0.816,
+   "recall": 0.14,
+   "gt": 1479,
+   "det": 255
+  },
+  "transverse_crack": {
+   "precision": 0.87,
+   "recall": 0.033,
+   "gt": 599,
+   "det": 23
+  },
+  "alligator_crack": {
+   "precision": 0.86,
+   "recall": 0.384,
+   "gt": 870,
+   "det": 387
+  },
+  "pothole": {
+   "precision": 0.881,
+   "recall": 0.186,
+   "gt": 639,
+   "det": 135
+  },
+  "ukupno": {
+   "precision": 0.85,
+   "recall": 0.19,
+   "gt": 3587,
+   "det": 800
+  }
+ }
+}

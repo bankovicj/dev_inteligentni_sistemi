@@ -98,4 +98,4 @@ Posle treninga `runs/<ime>/` sadrži `weights/best.pt`, krive učenja (`results.
 
 Konačni model se kopira u `backend/weights/best.pt` (`--export-to weights/best.pt`) i server ga koristi uz `DETECTOR=yolo`.
 
-`results/<ime>/` čuva rezultate eksperimenata u repou (bez težina i skupa): `test_metrics.json`, `results.csv` i `results.png` (krive učenja), matricu konfuzije i F1 krivu na test podeli, i `threshold_sweep.json` (precision i recall po klasi za pragove pouzdanosti 0,25 / 0,35 / 0,5, poklapanje okvira IoU ≥ 0,5). `weights/best.pt` je trenutno bazni model E1.
+`results/<ime>/` čuva rezultate eksperimenata u repou (bez težina i skupa): `test_metrics.json`, `results.csv` i `results.png` (krive učenja), matricu konfuzije i F1 krivu na test podeli, i `threshold_sweep.json` (precision i recall po klasi za pragove pouzdanosti 0,25 / 0,35 / 0,5, poklapanje okvira IoU ≥ 0,5). `weights/best.pt` je konačni model E2 (`results/e2-final/`); `results/e1-baseline/` je bazni model za poređenje.
