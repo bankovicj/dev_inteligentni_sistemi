@@ -2,9 +2,15 @@
 // so the dev server proxy forwards them to the backend.
 import type {
   ApiErrorBody,
+  DamageDetail,
   DamageOut,
   DamageQuery,
+  DamageStatus,
+  DetectionOut,
   StatsOut,
+  TripDetail,
+  TripOut,
+  TripUpload,
 } from './types'
 
 /** Error with a message that can be shown to the user (in Serbian). */
@@ -21,16 +27,19 @@ function messageFromBody(status: number, body: unknown): string {
   const detail = (body as Partial<ApiErrorBody> | null)?.detail
   if (typeof detail === 'string') return detail
   if (status === 404) return 'Traženi podatak ne postoji.'
+  if (status === 413) return 'Fajl je prevelik.'
   if (status === 422) return 'Neispravan zahtev.'
   return `Greška na serveru (${status}).`
 }
+
+const NETWORK_ERROR = 'Server nije dostupan. Proveri da li backend radi.'
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
   try {
     response = await fetch(path, init)
   } catch {
-    throw new ApiError(0, 'Server nije dostupan. Proveri da li backend radi.')
+    throw new ApiError(0, NETWORK_ERROR)
   }
   const body: unknown = await response.json().catch(() => null)
   if (!response.ok) throw new ApiError(response.status, messageFromBody(response.status, body))
@@ -55,6 +64,69 @@ function queryString(params: Record<string, string | number | boolean | string[]
 
 export function getDamages(query: DamageQuery = {}): Promise<DamageOut[]> {
   return request(`/api/damages${queryString({ ...query })}`)
+}
+
+export function getDamage(id: number | string): Promise<DamageDetail> {
+  return request(`/api/damages/${id}`)
+}
+
+export function updateDamageStatus(id: number, status: DamageStatus): Promise<DamageOut> {
+  return request(`/api/damages/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  })
+}
+
+// ---- Trips ----
+
+export function getTrips(): Promise<TripOut[]> {
+  return request('/api/trips')
+}
+
+export function getTrip(id: number | string): Promise<TripDetail> {
+  return request(`/api/trips/${id}`)
+}
+
+export function getTripDetections(id: number | string): Promise<DetectionOut[]> {
+  return request(`/api/trips/${id}/detections`)
+}
+
+function videoFileName(video: Blob): string {
+  if (video instanceof File) return video.name
+  return video.type.includes('mp4') ? 'video.mp4' : 'video.webm'
+}
+
+/**
+ * Uploads a trip (video + telemetry) and starts processing on the server.
+ * Uses XMLHttpRequest instead of fetch because only it reports upload progress.
+ */
+export function uploadTrip(upload: TripUpload, onProgress?: (fraction: number) => void): Promise<TripOut> {
+  const form = new FormData()
+  form.append('video', upload.video, videoFileName(upload.video))
+  form.append('telemetry', upload.telemetry, 'telemetry.json')
+  if (upload.name) form.append('name', upload.name)
+  if (upload.video_offset_s) form.append('video_offset_s', String(upload.video_offset_s))
+
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', '/api/trips')
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress?.(e.loaded / e.total)
+    }
+    xhr.onload = () => {
+      let body: unknown = null
+      try {
+        body = JSON.parse(xhr.responseText)
+      } catch {
+        // Non-JSON body: handled below by the status code.
+      }
+      if (xhr.status >= 200 && xhr.status < 300) resolve(body as TripOut)
+      else reject(new ApiError(xhr.status, messageFromBody(xhr.status, body)))
+    }
+    xhr.onerror = () => reject(new ApiError(0, NETWORK_ERROR))
+    xhr.send(form)
+  })
 }
 
 // ---- Misc ----
