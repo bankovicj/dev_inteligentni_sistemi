@@ -112,6 +112,10 @@ export interface DamageOut {
   road_type: RoadType
   /** true if the system created the report by rule, false if a user requested it. */
   report_auto: boolean
+  /** Consecutive trips (after the last detection) whose camera looked at the spot and did not see it. */
+  missed_trips: number
+  /** Active damage with enough misses: "probably fixed", the dispatcher confirms it. */
+  fixed_suggested: boolean
   first_seen_at: IsoDateTime
   last_seen_at: IsoDateTime
   /** Relative URL, e.g. "/media/frames/88.jpg". */
@@ -141,6 +145,8 @@ export interface DamageQuery {
   min_severity?: number
   confirmed?: boolean
   district?: string
+  /** true: only "probably fixed" damages */
+  fixed_suggested?: boolean
   sort?: DamageSort
   limit?: number
 }

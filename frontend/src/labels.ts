@@ -50,6 +50,10 @@ export const DAMAGE_STATUS_COLOR: Record<DamageStatus, string> = {
 /** Ring around map markers of damages that are already reported (same color as the status badge). */
 export const REPORTED_RING_COLOR = DAMAGE_STATUS_COLOR.reported
 
+/** Marker and badge of a damage that recent trips passed without seeing it. */
+export const FIXED_SUGGESTED_LABEL = 'verovatno popravljeno'
+export const FIXED_SUGGESTED_COLOR = DAMAGE_STATUS_COLOR.fixed
+
 export const TRIP_STATUS_LABEL: Record<TripStatus, string> = {
   processing: 'u obradi',
   done: 'obrađeno',

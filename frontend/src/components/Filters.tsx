@@ -9,6 +9,7 @@ export interface MapFilters {
   confirmedOnly: boolean
   /** '' = all districts */
   district: string
+  fixedSuggestedOnly: boolean
 }
 
 export const DEFAULT_FILTERS: MapFilters = {
@@ -17,6 +18,7 @@ export const DEFAULT_FILTERS: MapFilters = {
   status: 'active',
   confirmedOnly: false,
   district: '',
+  fixedSuggestedOnly: false,
 }
 
 const CRACK_CLASSES: DamageClass[] = ['longitudinal_crack', 'transverse_crack', 'alligator_crack']
@@ -32,6 +34,7 @@ export function toQuery(filters: MapFilters): DamageQuery {
   else if (filters.status !== 'active') query.status = [filters.status]
   if (filters.confirmedOnly) query.confirmed = true
   if (filters.district) query.district = filters.district
+  if (filters.fixedSuggestedOnly) query.fixed_suggested = true
   return query
 }
 
@@ -109,6 +112,14 @@ export default function Filters({ value, onChange, districts, open }: Props) {
           onChange={(e) => set('confirmedOnly', e.target.checked)}
         />
         Samo potvrđena udarom
+      </label>
+      <label className="checkbox">
+        <input
+          type="checkbox"
+          checked={value.fixedSuggestedOnly}
+          onChange={(e) => set('fixedSuggestedOnly', e.target.checked)}
+        />
+        Samo verovatno popravljena
       </label>
     </div>
   )

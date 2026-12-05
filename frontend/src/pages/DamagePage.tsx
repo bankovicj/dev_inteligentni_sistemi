@@ -5,6 +5,7 @@ import { getDamage, updateDamageStatus } from '../api/client'
 import type { DamageStatus, ReportOut } from '../api/types'
 import BaseMap from '../components/BaseMap'
 import BBoxImage from '../components/BBoxImage'
+import FixedSuggestedBadge from '../components/FixedSuggestedBadge'
 import ReportCard from '../components/ReportCard'
 import SeverityBadge from '../components/SeverityBadge'
 import { LoadError } from '../components/StateMessage'
@@ -77,6 +78,7 @@ export default function DamagePage() {
       'Potvrda udarom',
       d.confirmed && d.max_shock_ms2 !== null ? `da, ${formatNumber(d.max_shock_ms2, 1)} m/s²` : 'ne',
     ],
+    ['Vožnje bez detekcije (zaredom)', String(d.missed_trips)],
     ['Najveća pouzdanost modela', formatPercent(d.max_confidence)],
     ['Prvi put uočeno', formatDate(d.first_seen_at)],
     ['Poslednji put uočeno', formatDate(d.last_seen_at)],
@@ -92,6 +94,7 @@ export default function DamagePage() {
         </h1>
         <SeverityBadge level={d.severity_level} score={d.severity_score} />
         <StatusBadge status={d.status} />
+        {d.fixed_suggested && <FixedSuggestedBadge />}
       </div>
 
       <div className="damage-layout">
@@ -105,6 +108,18 @@ export default function DamagePage() {
               </div>
             ))}
           </dl>
+          {d.fixed_suggested && (
+            <div className="card suggest-card">
+              <strong>Verovatno popravljeno</strong>
+              <p>
+                {capitalize(plural(d.missed_trips, 'vožnja je prošla', 'vožnje su prošle', 'vožnji je prošlo'))} pored
+                ovog mesta, a model oštećenje nije video. Proveri snimak ili teren, pa potvrdi.
+              </p>
+              <button type="button" className="button" disabled={saving} onClick={() => changeStatus('fixed')}>
+                Potvrdi: popravljeno
+              </button>
+            </div>
+          )}
           <label className="card status-change">
             Status
             <select
