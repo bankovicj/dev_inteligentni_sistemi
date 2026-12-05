@@ -8,9 +8,7 @@ Outputs go to ml/runs/<name>/ (weights/best.pt, training curves, confusion matri
 ml/runs/<name>/test_metrics.json (mAP50, mAP50-95, precision, recall overall and per class).
 
 If training stops (e.g. a Colab session ends), run the same command with --resume: it continues
-from ml/runs/<name>/weights/last.pt with the same settings, then evaluates as usual. This also works
-on another machine: copy the run folder to <project>/<name>/ there and pass the local --data path;
-the checkpoint's own paths (dataset, output folder) are replaced with the local ones.
+from ml/runs/<name>/weights/last.pt with the same settings, then evaluates as usual.
 """
 
 import argparse
@@ -45,7 +43,7 @@ def main() -> None:
     p.add_argument("--model", default="yolo11n.pt", help="pretrained weights (COCO), e.g. yolo11n.pt, yolo26n.pt")
     p.add_argument("--epochs", type=int, default=30)
     p.add_argument("--imgsz", type=int, default=640)
-    p.add_argument("--batch", type=int, help="default 16, -1 = auto by GPU memory; with --resume: from the checkpoint")
+    p.add_argument("--batch", type=int, default=16, help="-1 = auto by GPU memory")
     p.add_argument("--device", default="", help="'' = GPU if available, else cpu; or 0, cpu")
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--project", type=Path, default=ML_DIR / "runs", help="where runs are saved")
@@ -68,14 +66,10 @@ def main() -> None:
         model = YOLO(last)
         trained = model.ckpt["train_args"]  # settings (epochs, batch, ...) come from the checkpoint
         args.model, args.epochs, args.imgsz = trained["model"], trained["epochs"], trained["imgsz"]
-        # paths and the device are local; with --batch given, it replaces the checkpoint's batch size
-        local = dict(data=args.data, save_dir=str(run_dir), device=args.device, workers=args.workers)
-        if args.batch is not None:
-            local["batch"] = args.batch
-        model.train(resume=True, **local)
+        model.train(resume=True)
     else:
         YOLO(args.model).train(
-            data=args.data, epochs=args.epochs, imgsz=args.imgsz, batch=16 if args.batch is None else args.batch, device=args.device,
+            data=args.data, epochs=args.epochs, imgsz=args.imgsz, batch=args.batch, device=args.device,
             workers=args.workers, patience=args.patience, project=str(project), name=args.name,
             exist_ok=True, seed=0, plots=True, amp=args.amp,
         )

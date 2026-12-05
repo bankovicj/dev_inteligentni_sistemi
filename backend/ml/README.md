@@ -58,7 +58,7 @@ Opcije: `--countries`, `--max-images` (najviše slika sa oštećenjem po zemlji,
 
 Trening na CPU-u nije praktičan (jedna epoha punog skupa traje oko pola sata). Postoje tri mogućnosti:
 
-**A. Google Colab (besplatan GPU).** Otvoriti `train.ipynb` u Colab-u (*File → Upload notebook* ili *Open from GitHub*), izabrati GPU runtime i pokrenuti ćelije redom. Repozitorijum je privatan, pa notebook kod preuzima GitHub tokenom iz Colab *Secrets* (ključ `GH_TOKEN`, token koji sme samo da čita repo, sa kratkim rokom važenja). Notebook sam preuzima RDD2022, priprema skup i čuva rezultate na Google Drive (`MyDrive/rupai/runs/<ime>`). Na Colab GPU-u jedna epoha traje ~3,8 min (30 epoha ≈ 1 h 53 min), pa 100 epoha traje ~6 h. Ako se sesija prekine, u prvoj ćeliji postaviti `RESUME = True` i ponovo pokrenuti sve ćelije: trening se nastavlja od poslednje sačuvane epohe (`last.pt` na Drive-u).
+**A. Google Colab (besplatan GPU).** Otvoriti `train.ipynb` u Colab-u (*File → Upload notebook* ili *Open from GitHub*), izabrati GPU runtime i pokrenuti ćelije redom. Notebook sam preuzima RDD2022, priprema skup i čuva rezultate na Google Drive (`MyDrive/rupai/runs/<ime>`). Na Colab GPU-u jedna epoha traje ~3,8 min (30 epoha ≈ 1 h 53 min), pa 100 epoha traje ~6 h. Ako se sesija prekine, u prvoj ćeliji postaviti `RESUME = True` i ponovo pokrenuti sve ćelije: trening se nastavlja od poslednje sačuvane epohe (`last.pt` na Drive-u).
 
 **B. Računar sa NVIDIA grafičkom karticom.** Ista komanda kao na Colab-u:
 ```bash
@@ -85,15 +85,6 @@ $PY ml/train.py --data ml/datasets/rdd2022-yolo/data.yaml --model yolo11n.pt --e
 3. Preuzimanje i priprema skupa po koracima 1 i 2, pa trening kao u B (`--device 0`). Ako trening pukne ili gubitak (`loss`) postane `nan`, ponoviti sa `--no-amp` (isključuje mešovitu preciznost).
 
 **Prekinut trening** (bilo koja opcija): ista komanda sa `--resume` nastavlja trening `--name` od poslednje epohe (`runs/<ime>/weights/last.pt`), sa istim podešavanjima, pa radi evaluaciju na test podeli kao i obično.
-
-**Nastavak na drugom računaru** (npr. Colab je prekinuo, a GPU više nije dostupan). Checkpoint pamti putanje sa Colab-a (`/content/...`), a `--resume` ih zamenjuje lokalnim: skupom iz `--data` i folderom `--project/--name`.
-1. Sa Drive-a preuzeti ceo folder `MyDrive/rupai/runs/<ime>` (bar `weights/last.pt` i `results.csv`) i staviti ga u `backend/ml/runs/<ime>/`.
-2. Lokalno napraviti isti skup (korak 2, iste zemlje i podrazumevani `--seed`, pa je i podela ista).
-3. Nastaviti:
-   ```bash
-   $PY ml/train.py --resume --name <ime> --data ml/datasets/rdd2022-yolo/data.yaml --device 0 --export-to weights/best.pt
-   ```
-   Epohe, veličina slike i ostala podešavanja se uzimaju iz checkpoint-a. Veličina batch-a takođe, osim ako se zada `--batch` (npr. `--batch 16` kad grafička ima manje memorije nego Colab-ova). Mešovita preciznost (`--amp`) se pri nastavku ne može menjati: ako na AMD kartici trening pukne ili gubitak postane `nan`, pokreće se nov trening sa `--no-amp`.
 
 Brza provera da ceo tok radi (i na CPU-u, ~15 s):
 ```bash
