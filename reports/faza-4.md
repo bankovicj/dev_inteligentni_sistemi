@@ -4,7 +4,7 @@ Tim: Nikola Begović (2396), Jovan Banković (2377)
 
 ---
 
-> **Radna verzija.** Delovi označeni sa ⚠ čekaju konačni trening modela, snimanje naših test vožnji i prezentaciju MVP-a. Brojevi u tim delovima se upisuju tek kad budu izmereni.
+> **Radna verzija.** Delovi označeni sa ⚠ čekaju snimanje naših test vožnji i prezentaciju MVP-a. Brojevi u tim delovima se upisuju tek kad budu izmereni.
 
 ## 1. Šta je MVP
 
@@ -26,10 +26,10 @@ MVP pokriva ceo lanac, od snimanja do prijave, i radi na običnom laptopu bez gr
 
 | # | Komponenta | Kako radi | Stanje |
 |---|---|---|---|
-| 1 | **Prepoznavanje oštećenja** | YOLO „nano“ (konvoluciona mreža), dotreniran na podskupu skupa RDD2022 (Češka, Norveška, Japan, Indija; 16 619 slika, 4 klase). Server uzima 2 kadra u sekundi, a kadrove dok vozilo stoji preskače. | Integrisano i provereno sa pravim modelom; ⚠ konačni trening u toku |
+| 1 | **Prepoznavanje oštećenja** | YOLO „nano“ (konvoluciona mreža), dotreniran na podskupu skupa RDD2022 (Češka, Norveška, Japan, Indija; 16 619 slika, 4 klase). Server uzima 2 kadra u sekundi, a kadrove dok vozilo stoji preskače. | Gotovo; konačni model (100 epoha treninga) je u upotrebi |
 | 2 | **Potvrda i lociranje (fuzija senzora)** | Kamera vidi rupu nekoliko metara ispred vozila, pa se udar očekuje kasnije. Ako akcelerometar u naredne 3 s oseti udar, nalaz je **potvrđen**, a lokacija je mesto udara. Udar se traži u jačini ubrzanja, pa ne zavisi od toga kako je telefon okrenut u držaču. | Gotovo |
 | 3 | **Spajanje nalaza iz više vožnji** | Nalaz se pripaja najbližem poznatom oštećenju iste vrste u krugu od 10 m; ako takvog nema, nastaje novo oštećenje. Oštećenja zadržavaju stalni broj, za koji se vezuju status i prijava. | Gotovo |
-| 4 | **Ocena ozbiljnosti i prioriteta** | Ocena 0–100 je ponderisan zbir četiri signala: vrste, veličine na slici, jačine udara i broja vožnji. Prioritet je ocena pomnožena važnošću ulice (tip puta iz OpenStreetMap-a). | Gotovo; ⚠ kalibracija težina posle konačnog modela |
+| 4 | **Ocena ozbiljnosti i prioriteta** | Ocena 0–100 je ponderisan zbir četiri signala: vrste, veličine na slici, jačine udara i broja vožnji. Prioritet je ocena pomnožena važnošću ulice (tip puta iz OpenStreetMap-a). | Gotovo; ⚠ kalibracija težina na našim snimcima |
 | 5 | **Odluka o automatskoj prijavi** | Prijava se pravi sama kad je oštećenje **ozbiljno** (ocena ≥ 65) i **nezavisno potvrđeno** (udarom ili sa bar dve vožnje). Tekst se pravi po fiksnom šablonu, bez LLM-a, pa je isti ulaz uvek isti tekst. | Gotovo |
 | 6 | **„Verovatno popravljeno“** (dodatak) | Ako dve uzastopne vožnje prođu pored oštećenja, kamera gleda u to mesto, a model ga ne vidi, sistem predlaže da je popravljeno. Status se menja samo kad dispečer to potvrdi. | Gotovo |
 
@@ -55,13 +55,43 @@ MVP pokriva ceo lanac, od snimanja do prijave, i radi na običnom laptopu bez gr
 
 ### 5.1 Model na test delu skupa RDD2022
 
+Test deo ima 1 681 sliku koje model nije video tokom treninga.
+
 | Model | mAP50 | mAP50-95 | Precision | Recall | mAP50 za rupe |
 |---|---|---|---|---|---|
-| YOLO nano, konačni trening | ⚠ | ⚠ | ⚠ | ⚠ | ⚠ |
+| YOLO nano, bazni trening (30 epoha) | 0,441 | 0,204 | 0,540 | 0,422 | 0,421 |
+| **YOLO nano, konačni trening (100 epoha)** | **0,475** | **0,219** | **0,559** | **0,469** | **0,483** |
 
-⚠ *Dopuniti posle konačnog treninga: rezultate po klasi i matricu konfuzije.*
+Konačni model po vrsti oštećenja:
 
-**Međuprovera** (model posle 10 od 30 epoha probnog treninga; ovo **nije** konačni rezultat): ceo lanac radi sa pravim modelom, a okviri modela se poklapaju sa ručnim oznakama. To znači da su format okvira i preslikavanje klasa ispravni. Na 300 slika iz test dela precision je bio 69 %, a recall 15 %. Nedotreniran model je oprezan: kad nešto prijavi, uglavnom je u pravu, ali propušta mnogo oštećenja.
+| Vrsta | Precision | Recall | mAP50 |
+|---|---|---|---|
+| Uzdužna pukotina | 0,534 | 0,390 | 0,402 |
+| Poprečna pukotina | 0,507 | 0,392 | 0,373 |
+| Mrežasta pukotina | 0,633 | 0,634 | 0,644 |
+| Udarna rupa | 0,564 | 0,460 | 0,483 |
+
+![Normalizovana matrica konfuzije konačnog modela na test delu](img/model-matrica-konfuzije.png)
+
+*Slika 4. Matrica konfuzije konačnog modela (D00 uzdužna, D10 poprečna, D20 mrežasta pukotina, D40 udarna rupa; „background“ je put bez oštećenja). Kolone su stvarne klase, a redovi ono što je model prepoznao.*
+
+**Šta rezultati pokazuju:**
+- Duži trening je popravio sve vrste oštećenja, a najviše udarne rupe (mAP50 0,421 → 0,483). Model nalazi više oštećenja, a preciznost nije pala.
+- Model retko meša vrste oštećenja (najviše 6 %). Glavna greška je to što propušta oštećenja ili ih „vidi“ na zdravom putu. Skoro polovina lažnih nalaza su „uzdužne pukotine“: ivice, spojevi asfalta i senke u pravcu puta.
+- Mrežaste pukotine se najlakše prepoznaju, a tanke uzdužne i poprečne pukotine najteže.
+- Posle oko 75. epohe rezultat više ne raste. Dalji napredak bi zato došao od drugačijih podataka (na primer, sa naših ulica), a ne od dužeg treninga.
+
+**Prag pouzdanosti.** Model uz svaki nalaz daje i pouzdanost od 0 do 1, a sistem prihvata samo nalaze iznad praga. Izabran je prag 0,25:
+
+| Prag | Precision | Recall | Precision za rupe | Recall za rupe |
+|---|---|---|---|---|
+| **0,25** | **67 %** | **40 %** | **66 %** | **40 %** |
+| 0,35 | 76 % | 31 % | 77 % | 33 % |
+| 0,50 | 85 % | 19 % | 88 % | 19 % |
+
+Kod nas je odziv važniji od preciznosti na pojedinačnom kadru, iz dva razloga:
+- ista rupa se vidi u više uzastopnih kadrova, pa je dovoljno da je model uhvati u jednom;
+- automatska prijava ionako traži potvrdu udarom ili drugom vožnjom, pa pojedinačni lažni nalaz ne stiže do nadležnih.
 
 **Brzina na običnom laptopu, bez grafičke kartice:** ~20 ms po kadru. Snimak od 56 s obrađen je za 4 s, pa 2 minuta vožnje traje oko 10 s.
 
@@ -109,7 +139,6 @@ MVP pokriva ceo lanac, od snimanja do prijave, i radi na običnom laptopu bez gr
 
 ## 8. Do konačne verzije MVP-a
 
-1. Konačni trening modela i rezultati na test skupu (5.1).
-2. Snimanje dve vožnje iste ulice telefonom, ručni popis oštećenja i merenje (5.2).
-3. Kalibracija praga pouzdanosti i težina ocene na tim snimcima.
-4. Prezentacija MVP-a, upis primedbi (6) i ispravke, pa konačna verzija.
+1. Snimanje dve vožnje iste ulice telefonom, ručni popis oštećenja i merenje (5.2).
+2. Provera praga pouzdanosti i kalibracija težina ocene na tim snimcima.
+3. Prezentacija MVP-a, upis primedbi (6) i ispravke, pa konačna verzija.
