@@ -246,3 +246,50 @@ def test_auto_report_off(client, video, monkeypatch):
     trip = upload(client, video, telemetry_bytes()).json()
     assert client.get(f"/api/trips/{trip['id']}").json()["auto_reported_count"] == 0
     assert not any(d["report_auto"] for d in client.get("/api/damages").json())
+
+
+# ---- "probably fixed" ----
+
+def test_trips_that_do_not_see_a_known_damage_suggest_it_is_fixed(client, video):
+    upload(client, video, telemetry_bytes())  # potholes at 6 s and 14 s
+    potholes = {d["id"]: d for d in client.get("/api/damages?damage_class=pothole").json()}
+    assert len(potholes) == 2 and all(d["missed_trips"] == 0 and not d["fixed_suggested"] for d in potholes.values())
+
+    # the same road without the 14 s pothole (no shock -> the mock reports nothing there)
+    for expected_misses in (1, 2):
+        upload(client, video, telemetry_bytes(hits=[6.0], seed=4 + expected_misses))
+        now = {d["id"]: d for d in client.get("/api/damages?damage_class=pothole").json()}
+        kept, gone = sorted(now, key=lambda i: now[i]["lat"])
+        assert now[kept]["missed_trips"] == 0 and not now[kept]["fixed_suggested"]
+        assert now[gone]["missed_trips"] == expected_misses
+        assert now[gone]["fixed_suggested"] is (expected_misses >= 2)
+    # (the mock's random cracks from the first trip are not seen again either, so only potholes here)
+    assert [d["id"] for d in client.get("/api/damages?fixed_suggested=true&damage_class=pothole").json()] == [gone]
+
+    # seen again: the count starts over
+    upload(client, video, telemetry_bytes(seed=9))
+    assert client.get(f"/api/damages/{gone}").json()["missed_trips"] == 0
+    assert client.get("/api/damages?fixed_suggested=true&damage_class=pothole").json() == []
+
+
+def test_damages_off_the_route_are_not_missed(client, video):
+    upload(client, video, telemetry_bytes())
+    other_road = [[43.33090, 21.90580], [43.33270, 21.90580]]  # 1.4 km away
+    upload(client, video, telemetry_bytes(route=other_road, hits=[]))
+    assert all(d["missed_trips"] == 0 for d in client.get("/api/damages").json())
+
+
+def test_old_database_without_new_columns_gives_a_clear_message(tmp_path, monkeypatch):
+    import sqlite3
+
+    from sqlmodel import create_engine
+
+    from app import db
+    path = tmp_path / "old.db"
+    con = sqlite3.connect(path)
+    con.execute("CREATE TABLE damage (id INTEGER PRIMARY KEY, lat FLOAT, lon FLOAT)")
+    con.commit()
+    con.close()
+    monkeypatch.setattr(db, "engine", create_engine(f"sqlite:///{path}"))
+    with pytest.raises(RuntimeError, match="seed --reset"):
+        db.create_db()

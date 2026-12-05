@@ -55,8 +55,8 @@ STATUS_WEIGHTS = {"new": 0.70, "reported": 0.10, "in_repair": 0.08, "fixed": 0.0
 # (name, days ago, part of the route it drives: from-to as fractions of its length)
 TRIPS = [
     ("Demo: krug kroz Niš", 9, (0.0, 1.0)),
-    ("Demo: Crveni Krst i centar", 5, (0.0, 0.55)),
-    ("Demo: centar, Pantelej i Medijana", 2, (0.45, 1.0)),
+    ("Demo: Crveni Krst i centar", 5, (0.0, 0.65)),
+    ("Demo: centar, Pantelej i Medijana", 2, (0.35, 1.0)),
 ]
 ROUTE = json.loads((Path(__file__).with_name("seed_route.json")).read_text(encoding="utf-8"))
 SPEED_MPS = 9.5  # ~34 km/h
@@ -185,6 +185,8 @@ def seed(count: int, seed_value: int) -> dict:
             session.add(damage)
             session.flush()
             per_trip[seen_by[0].id]["new"] += 1
+            # later trips that passed without seeing it (as the pipeline counts them)
+            damage.missed_trips = sum(t.started_at > seen_by[-1].started_at for t in passing)
 
             for trip in seen_by:
                 passed_at = (at_m - spans[trip.id][0]) / SPEED_MPS

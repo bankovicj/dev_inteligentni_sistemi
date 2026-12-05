@@ -61,7 +61,7 @@ def test_damage_list_matches_contract(client, session):
     assert set(item) == {
         "id", "lat", "lon", "damage_class", "status", "severity_score", "severity_level", "priority_score",
         "detections_count", "trips_count", "confirmed", "max_confidence", "max_shock_ms2", "street", "district",
-        "road_type", "report_auto", "first_seen_at", "last_seen_at", "image_url",
+        "road_type", "report_auto", "missed_trips", "fixed_suggested", "first_seen_at", "last_seen_at", "image_url",
     }
     assert item["id"] == d.id
     assert item["severity_score"] == pytest.approx(70.5)  # 100*(0.35 + 0.3*0.6 + 0.25*0.7), one trip

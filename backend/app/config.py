@@ -57,6 +57,10 @@ MIN_SPEED_MPS = 1.0  # frames below this speed are skipped (car stands, same vie
 # Clustering
 CLUSTER_RADIUS_M = 10.0  # a detection joins the nearest damage of the same group within this radius
 
+# "Probably fixed": trips that looked at a known damage and did not see it
+PASS_RADIUS_M = 10.0  # a damage this close to a point the camera looked at counts as passed
+FIXED_SUGGEST_MISSES = 2  # consecutive misses before suggesting 'fixed' (one miss can be the model's fault)
+
 # Severity (0-100) = 100 * sum(weight * signal), signals normalized to 0-1
 SEVERITY_WEIGHTS = {"class": 0.35, "size": 0.30, "shock": 0.25, "confirm": 0.10}
 CLASS_WEIGHTS = {"pothole": 1.0, "alligator_crack": 0.7, "transverse_crack": 0.5, "longitudinal_crack": 0.4}

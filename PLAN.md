@@ -205,14 +205,15 @@ Cilj: vožnje snimamo telefonom preko browser-a, sa pravim GPS-om i akcelerometr
 - [x] **BE** `tools.seed`: demo vožnje nemaju fajl telemetrije, pa im je `route` prazan i na `/trips/{id}` nema linije rute (FE tada mapu prilagođava detekcijama). Za lepši demo seed može da upiše i telemetriju duž ulica (vožnje voze delove jedne rute kroz svih 12 ulica, 29,9 km iz OSRM-a, `tools/seed_route.json`; oštećenje vide samo vožnje koje prođu pored njega, u trenutku prolaska)
 - [ ] **BE** Kalibracija parametara (§8 u ARCHITECTURE.md) na demo vožnjama; promene upisati u DESCRIPTION.md
 - [ ] **FE** Vizuelni identitet (logo, boje), prazna stanja, poruke o greškama, osnovni responsive
-- [ ] README finalnog repoa: provera da je samodovoljan (opis, pokretanje na Windows-u i Linux-u, snimanje telefonom, testovi), bez linkova ka razvojnim fajlovima
+- [ ] README finalnog repoa: provera da je samodovoljan (opis, pokretanje na Windows-u i Linux-u, snimanje telefonom, testovi), bez linkova ka razvojnim fajlovima (05.12.: `git archive` u prazan folder i pokretanje od nule po README-u na Linux-u prošlo: testovi, seed, server, smoke, FE build; ponoviti na kraju, i na Windows-u)
 - [ ] Prezentacija (10–15 min): problem → rešenje → arhitektura → AI komponente → demo uživo → rezultati → ograničenja
 - [ ] **Prezentacija nastavniku/drugim timovima**, beleženje primedbi u DESCRIPTION.md („Povratne informacije“)
 - [ ] Korekcije po primedbama → **konačna verzija MVP-a** (tag `v1.0` u git-u)
 - [ ] **Finalni repo:** novi repozitorijum sa po jednim commit-om za svaki tag (AGENTS.md §8.1); provera da se iz njega projekat pokreće od nule po README-u
 
 ### Opciono (samo ako ostane vremena)
-- [ ] ⚪ Detekcija „popravljeno“: vožnja prođe pored poznatog oštećenja i ne vidi ga N puta → predlog statusa `fixed`
+- [x] ⚪ Detekcija „popravljeno“: vožnja prođe pored poznatog oštećenja i ne vidi ga N puta → predlog statusa `fixed` (BE; N = 2, DESCRIPTION O14)
+- [ ] ⚪ **FE** Oznaka „verovatno popravljeno“ na mapi i detalju oštećenja (`fixed_suggested`), filter u listi i dugme „Potvrdi: popravljeno“ (`PATCH` → `fixed`)
 - [ ] ⚪ Toplotna mapa oštećenja po ulicama
 
 ### Scenario demonstracije (cilj faze 4)

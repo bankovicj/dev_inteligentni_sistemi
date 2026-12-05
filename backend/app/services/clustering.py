@@ -67,6 +67,26 @@ def assign(
     return nearest, False
 
 
+def looked_at(points: list[tuple[float, float]], damages: list[tuple[Any, float, float]],
+              radius_m: float) -> set:
+    """Ids of damages within radius_m of any of the points (places the camera looked at).
+
+    damages: (id, lat, lon). A bounding box around the points skips far-away damages quickly.
+    """
+    if not points or not damages:
+        return set()
+    pad_lat = radius_m / 111_320.0
+    pad_lon = pad_lat / max(math.cos(math.radians(points[0][0])), 0.1)
+    lat_lo, lat_hi = min(p[0] for p in points) - pad_lat, max(p[0] for p in points) + pad_lat
+    lon_lo, lon_hi = min(p[1] for p in points) - pad_lon, max(p[1] for p in points) + pad_lon
+    found = set()
+    for ref, lat, lon in damages:
+        if lat_lo <= lat <= lat_hi and lon_lo <= lon <= lon_hi and any(
+                haversine_m(lat, lon, p_lat, p_lon) <= radius_m for p_lat, p_lon in points):
+            found.add(ref)
+    return found
+
+
 def dominant_class(detections: list[tuple[str, float]]) -> str:
     """Most frequent class among (damage_class, confidence) pairs; ties go to the higher confidence."""
     counts = Counter(cls for cls, _ in detections)
