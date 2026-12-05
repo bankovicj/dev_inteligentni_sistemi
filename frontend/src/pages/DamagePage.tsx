@@ -7,7 +7,7 @@ import BaseMap from '../components/BaseMap'
 import BBoxImage from '../components/BBoxImage'
 import SeverityBadge from '../components/SeverityBadge'
 import StatusBadge from '../components/StatusBadge'
-import { formatDate, formatDateTime, formatNumber, formatPercent } from '../format'
+import { formatDate, formatDateTime, formatNumber, formatPercent, plural } from '../format'
 import { useFetch } from '../hooks/useFetch'
 import {
   DAMAGE_CLASS_LABEL,
@@ -55,7 +55,7 @@ export default function DamagePage() {
     ['Opština', d.district ?? 'nepoznata'],
     ['Tip puta', ROAD_TYPE_LABEL[d.road_type]],
     ['Prioritet popravke', `${formatNumber(d.priority_score)} / 100`],
-    ['Detekcija', `${d.detections_count} u ${d.trips_count} ${d.trips_count === 1 ? 'vožnji' : 'vožnje'}`],
+    ['Detekcije', `${plural(d.detections_count, 'detekcija', 'detekcije', 'detekcija')} u ${plural(d.trips_count, 'vožnji', 'vožnje', 'vožnji')}`],
     [
       'Potvrda udarom',
       d.confirmed && d.max_shock_ms2 !== null ? `da, ${formatNumber(d.max_shock_ms2, 1)} m/s²` : 'ne',

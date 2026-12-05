@@ -39,3 +39,14 @@ export function formatDistance(meters: number | null): string {
 export function formatPercent(fraction: number): string {
   return `${Math.round(fraction * 100)} %`
 }
+
+/**
+ * Serbian plural form: 1 vožnja, 2-4 vožnje, 5+ vožnji (11-14 take the last form).
+ * plural(3, 'novo oštećenje', 'nova oštećenja', 'novih oštećenja') -> "3 nova oštećenja"
+ */
+export function plural(n: number, one: string, few: string, many: string): string {
+  const lastTwo = n % 100
+  const last = n % 10
+  const word = lastTwo >= 11 && lastTwo <= 14 ? many : last === 1 ? one : last >= 2 && last <= 4 ? few : many
+  return `${n} ${word}`
+}

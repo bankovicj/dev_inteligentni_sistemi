@@ -3,7 +3,7 @@ import type { CircleMarker as LeafletCircleMarker } from 'leaflet'
 import { CircleMarker, Popup } from 'react-leaflet'
 import { Link } from 'react-router'
 import type { DamageOut } from '../api/types'
-import { formatNumber } from '../format'
+import { formatNumber, plural } from '../format'
 import { DAMAGE_CLASS_LABEL, SEVERITY_COLOR, capitalize } from '../labels'
 import SeverityBadge from './SeverityBadge'
 import StatusBadge from './StatusBadge'
@@ -46,8 +46,8 @@ export default function DamageMarker({ damage, selected, onSelect }: Props) {
             {damage.district && `, ${damage.district}`}
           </div>
           <div className="muted">
-            Prioritet {formatNumber(damage.priority_score)} · {damage.trips_count}{' '}
-            {damage.trips_count === 1 ? 'vožnja' : 'vožnje'} ·{' '}
+            Prioritet {formatNumber(damage.priority_score)} ·{' '}
+            {plural(damage.trips_count, 'vožnja', 'vožnje', 'vožnji')} ·{' '}
             {damage.confirmed ? 'potvrđeno udarom' : 'bez potvrde udarom'}
           </div>
           <Link to={`/damages/${damage.id}`}>Detalj →</Link>
