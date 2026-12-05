@@ -116,7 +116,8 @@ Spisak svih zavisnosti sa jednom rečenicom „zašto“ dopisuje se ovde kad se
 | `react`, `react-dom` (18) | UI biblioteka; verzija 18 jer je `react-leaflet` 4 (mapa) vezan za nju |
 | `react-router` (7) | Rute stranica (`/`, `/trips`, `/damages/:id`, ...). Uzeta je v7 umesto v6 jer `npm audit` za v6 prijavljuje poznate ranjivosti; API koji koristimo je isti, a v7 radi i sa React-om 18 |
 | `vite`, `@vitejs/plugin-react` (dev) | Dev server sa proxy-jem ka BE-u i build; brži i jednostavniji od webpack-a |
-| `typescript`, `@types/react`, `@types/react-dom`, `@types/node` (dev) | Provera tipova pri build-u; tipovi API-ja se pišu 1:1 po ugovoru, pa se neslaganje sa BE-om vidi pri kompajliranju |
+| `leaflet`, `react-leaflet` (4) | Mapa sa OpenStreetMap pločicama bez API ključa; `react-leaflet` 4 je poslednja verzija za React 18 |
+| `typescript`, `@types/react`, `@types/react-dom`, `@types/node`, `@types/leaflet` (dev) | Provera tipova pri build-u; tipovi API-ja se pišu 1:1 po ugovoru, pa se neslaganje sa BE-om vidi pri kompajliranju |
 
 ---
 
@@ -317,3 +318,4 @@ _(Ispitanici, scenario, rezultati zadataka, SUS skor, citati iz otvorenih odgovo
 | 05.12.2026. | Jovan (+AI) | Pravila za kratke izveštaje po fazama (`reports/faza-N.md`, 2–4 strane, na zahtev) u AGENTS.md §10 | |
 | 05.12.2026. | Jovan (+AI) | Razvojni vs. finalni repo: `.gitattributes` (export-ignore za razvojne fajlove), tagovi po sprintu/fazi, README pisan za finalni repo | AGENTS.md §8.1 |
 | 05.12.2026. | Jovan (+AI) | Faza 2, FE: inicijalizovan `frontend/` (Vite 8 + React 18 + TS, react-router 7), Vite proxy `/api` i `/media` ka `BACKEND_URL` (sa podrškom za ngrok); skica ekrana za izveštaj | react-router 7 umesto 6 zbog ranjivosti u v6 |
+| 05.12.2026. | Jovan (+AI) | Faza 3, FE: layout sa navigacijom (Mapa, Vožnje, Detekcija, Snimanje) i praznim stranicama za sve rute, Leaflet mapa Niša sa OSM pločicama, TS tipovi API-ja po ugovoru 0.3.1 | Navigacija staje i na ekran telefona |

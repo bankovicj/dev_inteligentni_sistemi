@@ -78,9 +78,9 @@ Plan prati faze iz zadatka predmeta (*Inteligentni sistemi 2026/27 – Projekat,
 - [ ] Kratak razvojni video bilo kog puta (može i sa interneta, samo lokalno, ne u git) + simulirana telemetrija → `sample_data/trips/dev1/` za Sprint 2
 
 ### FE
-- [ ] Osnovni layout (navigacija, stranice-prazne ljušture)
-- [ ] Leaflet mapa centrirana na Niš sa OSM pločicama
-- [ ] `src/api/types.ts` po ARCHITECTURE.md v0.1.0
+- [x] Osnovni layout (navigacija, stranice-prazne ljušture)
+- [x] Leaflet mapa centrirana na Niš sa OSM pločicama
+- [x] `src/api/types.ts` po ARCHITECTURE.md v0.1.0 (urađeno po aktuelnoj verziji ugovora, 0.3.1; uključuje i format telemetrije za `/record`)
 
 ---
 
