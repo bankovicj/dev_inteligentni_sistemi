@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { uploadTrip } from '../api/client'
 import type { Telemetry } from '../api/types'
 import ProgressBar from '../components/ProgressBar'
+import { download } from '../download'
 import { formatClock, formatDateTime, formatDuration, formatNumber } from '../format'
 import { useInterval } from '../hooks/useInterval'
 import { useCamera } from '../recording/useCamera'
@@ -17,15 +18,6 @@ interface Recording {
 }
 
 const SHOCK_HINT_VISIBLE_MS = 1000
-
-function download(blob: Blob, fileName: string) {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = fileName
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 10_000)
-}
 
 function videoExtension(video: Blob) {
   return video.type.includes('mp4') ? 'mp4' : 'webm'

@@ -7,6 +7,8 @@ export interface MapFilters {
   minSeverity: number
   status: 'active' | 'all' | DamageStatus
   confirmedOnly: boolean
+  /** '' = all districts */
+  district: string
 }
 
 export const DEFAULT_FILTERS: MapFilters = {
@@ -14,6 +16,7 @@ export const DEFAULT_FILTERS: MapFilters = {
   minSeverity: 0,
   status: 'active',
   confirmedOnly: false,
+  district: '',
 }
 
 const CRACK_CLASSES: DamageClass[] = ['longitudinal_crack', 'transverse_crack', 'alligator_crack']
@@ -28,15 +31,18 @@ export function toQuery(filters: MapFilters): DamageQuery {
   if (filters.status === 'all') query.status = ALL_STATUSES
   else if (filters.status !== 'active') query.status = [filters.status]
   if (filters.confirmedOnly) query.confirmed = true
+  if (filters.district) query.district = filters.district
   return query
 }
 
 interface Props {
   value: MapFilters
   onChange: (value: MapFilters) => void
+  /** Districts that have at least one damage (from reverse geocoding). */
+  districts: string[]
 }
 
-export default function Filters({ value, onChange }: Props) {
+export default function Filters({ value, onChange, districts }: Props) {
   const set = <K extends keyof MapFilters>(key: K, v: MapFilters[K]) => onChange({ ...value, [key]: v })
 
   return (
@@ -73,6 +79,17 @@ export default function Filters({ value, onChange }: Props) {
           {ALL_STATUSES.map((s) => (
             <option key={s} value={s}>
               {capitalize(DAMAGE_STATUS_LABEL[s])}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Opština
+        <select value={value.district} onChange={(e) => set('district', e.target.value)}>
+          <option value="">Sve opštine</option>
+          {districts.map((name) => (
+            <option key={name} value={name}>
+              {name}
             </option>
           ))}
         </select>

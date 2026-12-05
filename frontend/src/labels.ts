@@ -47,6 +47,9 @@ export const DAMAGE_STATUS_COLOR: Record<DamageStatus, string> = {
   rejected: '#9aa5b1',
 }
 
+/** Ring around map markers of damages that are already reported (same color as the status badge). */
+export const REPORTED_RING_COLOR = DAMAGE_STATUS_COLOR.reported
+
 export const TRIP_STATUS_LABEL: Record<TripStatus, string> = {
   processing: 'u obradi',
   done: 'obrađeno',

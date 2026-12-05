@@ -1,5 +1,5 @@
 import type { SeverityLevel } from '../api/types'
-import { SEVERITY_COLOR, SEVERITY_LABEL } from '../labels'
+import { REPORTED_RING_COLOR, SEVERITY_COLOR, SEVERITY_LABEL } from '../labels'
 
 const LEVELS: SeverityLevel[] = ['low', 'medium', 'high']
 
@@ -12,6 +12,10 @@ export default function SeverityLegend() {
           {SEVERITY_LABEL[level]}
         </span>
       ))}
+      <span>
+        <i style={{ background: '#ffffff', border: `3px solid ${REPORTED_RING_COLOR}` }} />
+        prijavljeno
+      </span>
     </div>
   )
 }
