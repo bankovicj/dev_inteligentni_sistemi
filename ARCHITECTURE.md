@@ -3,7 +3,7 @@
 > **Ovo je ugovor između BE i FE.** Ko menja endpoint, polje, enum, format telemetrije ili env promenljivu, prvo menja ovaj fajl, pa onda kod, i upisuje red u [Changelog ugovora](#11-changelog-ugovora).
 > Ako se kod i ovaj dokument razlikuju, to je bag i ispravlja se odmah.
 
-**Verzija ugovora:** `0.3.1` (nacrt, ništa još nije implementirano)
+**Verzija ugovora:** `0.3.1` (nacrt; implementirano: `GET /api/health`)
 
 Oznake statusa za svaki endpoint: 🟡 planirano · 🔵 u izradi · 🟢 implementirano i testirano · ⚪ opciono (ako ostane vremena)
 
@@ -467,7 +467,7 @@ Za dispečera koji želi prijavu i za oštećenje koje nije prešlo prag za auto
 
 | Status | Metoda | Putanja | Opis |
 |---|---|---|---|
-| 🟡 | GET | `/api/health` | Stanje i režimi rada |
+| 🟢 | GET | `/api/health` | Stanje i režimi rada |
 | 🟡 | GET | `/api/stats` | Zbirna statistika (kartice na mapi) |
 | 🟡 | POST | `/api/detect` | Detekcija na jednoj slici (demo i test modela) |
 

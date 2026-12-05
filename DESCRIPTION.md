@@ -118,6 +118,11 @@ Spisak svih zavisnosti sa jednom rečenicom „zašto“ dopisuje se ovde kad se
 | `vite`, `@vitejs/plugin-react` (dev) | Dev server sa proxy-jem ka BE-u i build; brži i jednostavniji od webpack-a |
 | `leaflet`, `react-leaflet` (4) | Mapa sa OpenStreetMap pločicama bez API ključa; `react-leaflet` 4 je poslednja verzija za React 18 |
 | `typescript`, `@types/react`, `@types/react-dom`, `@types/node`, `@types/leaflet` (dev) | Provera tipova pri build-u; tipovi API-ja se pišu 1:1 po ugovoru, pa se neslaganje sa BE-om vidi pri kompajliranju |
+| `fastapi` | Web okvir za REST API; validacija ulaza i automatska dokumentacija (`/docs`) |
+| `uvicorn` | ASGI server koji pokreće FastAPI aplikaciju |
+| `pydantic-settings` | Čita podešavanja iz env promenljivih i `backend/.env` u tipizovan objekat, pa su svi parametri na jednom mestu |
+| `pytest` | Testovi backend-a i AI logike |
+| `httpx2` | Potreban FastAPI/Starlette `TestClient`-u za testove API-ja (nova Starlette verzija ga traži umesto starog `httpx`) |
 
 ---
 
@@ -319,3 +324,4 @@ _(Ispitanici, scenario, rezultati zadataka, SUS skor, citati iz otvorenih odgovo
 | 05.12.2026. | Jovan (+AI) | Razvojni vs. finalni repo: `.gitattributes` (export-ignore za razvojne fajlove), tagovi po sprintu/fazi, README pisan za finalni repo | AGENTS.md §8.1 |
 | 05.12.2026. | Jovan (+AI) | Faza 2, FE: inicijalizovan `frontend/` (Vite 8 + React 18 + TS, react-router 7), Vite proxy `/api` i `/media` ka `BACKEND_URL` (sa podrškom za ngrok); skica ekrana za izveštaj | react-router 7 umesto 6 zbog ranjivosti u v6 |
 | 05.12.2026. | Jovan (+AI) | Faza 3, FE: layout sa navigacijom (Mapa, Vožnje, Detekcija, Snimanje) i praznim stranicama za sve rute, Leaflet mapa Niša sa OSM pločicama, TS tipovi API-ja po ugovoru 0.3.1 | Navigacija staje i na ekran telefona |
+| 05.12.2026. | Nikola (+AI) | Kostur backend-a: FastAPI, `GET /api/health`, podešavanja iz `.env`, `.gitignore`, prvi test | Faza 2, BE |

@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Backend runtime data and local config (never commit secrets)
+backend/data/
+backend/.env
+
+# Datasets and training outputs (downloaded / produced locally)
+backend/ml/datasets/
+backend/ml/runs/
+runs/
+
+# Model weights: only the trained model is versioned
+*.pt
+!backend/weights/best.pt
+
+# Test-trip videos are shared outside git
+sample_data/trips/*/video.*
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env.local
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
