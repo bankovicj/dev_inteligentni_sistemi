@@ -334,6 +334,48 @@ button {
   min-width: 180px;
 }
 
+.top-streets {
+  margin: 12px 0;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.top-streets summary {
+  padding: 8px 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.top-streets ol {
+  margin: 0;
+  padding: 0 8px 8px 30px;
+}
+
+.top-streets li + li {
+  margin-top: 2px;
+}
+
+.top-streets button {
+  display: grid;
+  width: 100%;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.top-streets button:hover {
+  background: var(--color-bg);
+}
+
+.top-street-name {
+  font-weight: 600;
+}
+
 .badges {
   display: flex;
   flex-wrap: wrap;

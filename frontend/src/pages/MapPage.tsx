@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { getDamages, getStats } from '../api/client'
-import type { DamageOut, DamageStatus } from '../api/types'
+import type { DamageOut, DamageStatus, TopStreet } from '../api/types'
 import BaseMap from '../components/BaseMap'
 import DamageList from '../components/DamageList'
 import DamageMarker from '../components/DamageMarker'
@@ -10,6 +10,7 @@ import FlyTo from '../components/FlyTo'
 import SeverityLegend from '../components/SeverityLegend'
 import StateMessage, { LoadError } from '../components/StateMessage'
 import StatsCards from '../components/StatsCards'
+import TopStreets from '../components/TopStreets'
 import { useFetch } from '../hooks/useFetch'
 
 const ALL_STATUSES: DamageStatus[] = ['new', 'reported', 'in_repair', 'fixed', 'rejected']
@@ -34,6 +35,12 @@ export default function MapPage() {
   const activeFilters = activeFilterCount(filters)
   const noDamagesAtAll = stats.data?.damages_total === 0
 
+  /** Selects the most urgent listed damage on that street (the API has no street filter). */
+  function selectStreet(street: TopStreet) {
+    const match = list.find((d) => d.street === street.street && d.district === street.district)
+    if (match) setSelected(match)
+  }
+
   function retry() {
     damages.reload()
     stats.reload()
@@ -44,13 +51,15 @@ export default function MapPage() {
     <div className="map-page">
       <aside className="map-sidebar">
         {stats.data && <StatsCards stats={stats.data} />}
+        {stats.data && <TopStreets streets={stats.data.top_streets} onSelect={selectStreet} />}
         <button type="button" className="filters-toggle" onClick={() => setFiltersOpen(!filtersOpen)}>
           {filtersOpen ? 'Sakrij filtere' : 'Filteri'}
           {activeFilters > 0 && ` (${activeFilters})`}
         </button>
         <Filters value={filters} onChange={setFilters} districts={districts.data ?? []} open={filtersOpen} />
         <h2>
-          Prioriteti{damages.data && ` (${list.length})`}
+          {filters.sort === 'priority' ? 'Prioriteti' : 'Oštećenja'}
+          {damages.data && ` (${list.length})`}
           {damages.loading && <span className="muted small"> učitavanje…</span>}
         </h2>
         {damages.error && (
@@ -85,7 +94,7 @@ export default function MapPage() {
               }
             />
           ))}
-        <DamageList damages={list} selectedId={selected?.id ?? null} onSelect={setSelected} />
+        <DamageList damages={list} selectedId={selected?.id ?? null} onSelect={setSelected} sort={filters.sort} />
       </aside>
       <div className="map-area">
         <BaseMap>
