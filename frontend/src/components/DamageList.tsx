@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import type { DamageOut } from '../api/types'
-import { formatNumber } from '../format'
+import type { DamageOut, DamageSort } from '../api/types'
+import { formatDate, formatNumber } from '../format'
 import { DAMAGE_CLASS_LABEL, SEVERITY_COLOR, capitalize } from '../labels'
 import FixedSuggestedBadge from './FixedSuggestedBadge'
 import StatusBadge from './StatusBadge'
@@ -9,10 +9,18 @@ interface Props {
   damages: DamageOut[]
   selectedId: number | null
   onSelect: (damage: DamageOut) => void
+  /** The list order; each item shows the value it is sorted by. */
+  sort: DamageSort
 }
 
-/** Damages in the order received (the backend sorts them by priority). */
-export default function DamageList({ damages, selectedId, onSelect }: Props) {
+function sortValue(d: DamageOut, sort: DamageSort): string {
+  if (sort === 'severity') return `ozbiljnost ${formatNumber(d.severity_score)}`
+  if (sort === 'last_seen') return `viđeno ${formatDate(d.last_seen_at)}`
+  return `prioritet ${formatNumber(d.priority_score)}`
+}
+
+/** Damages in the order received (the backend sorts them). */
+export default function DamageList({ damages, selectedId, onSelect, sort }: Props) {
   const selectedRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -35,9 +43,14 @@ export default function DamageList({ damages, selectedId, onSelect }: Props) {
             </span>
             <span className="muted">{d.street ?? 'Nepoznata ulica'}</span>
             <span className="damage-item-meta">
-              <span>prioritet {formatNumber(d.priority_score)}</span>
+              <span>{sortValue(d, sort)}</span>
               <span className="badges">
                 {d.fixed_suggested && <FixedSuggestedBadge />}
+                {d.report_auto && (
+                  <span className="badge report-auto" title="Prijavu je sistem napravio sam">
+                    automatski
+                  </span>
+                )}
                 <StatusBadge status={d.status} />
               </span>
             </span>

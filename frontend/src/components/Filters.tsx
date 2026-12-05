@@ -1,4 +1,4 @@
-import type { DamageClass, DamageQuery, DamageStatus } from '../api/types'
+import type { DamageClass, DamageQuery, DamageSort, DamageStatus } from '../api/types'
 import { DAMAGE_CLASS_LABEL, DAMAGE_STATUS_LABEL, capitalize } from '../labels'
 
 /** Filter state of the map page; `toQuery` turns it into API query parameters. */
@@ -10,6 +10,7 @@ export interface MapFilters {
   /** '' = all districts */
   district: string
   fixedSuggestedOnly: boolean
+  sort: DamageSort
 }
 
 export const DEFAULT_FILTERS: MapFilters = {
@@ -19,6 +20,7 @@ export const DEFAULT_FILTERS: MapFilters = {
   confirmedOnly: false,
   district: '',
   fixedSuggestedOnly: false,
+  sort: 'priority',
 }
 
 const CRACK_CLASSES: DamageClass[] = ['longitudinal_crack', 'transverse_crack', 'alligator_crack']
@@ -35,6 +37,8 @@ export function toQuery(filters: MapFilters): DamageQuery {
   if (filters.confirmedOnly) query.confirmed = true
   if (filters.district) query.district = filters.district
   if (filters.fixedSuggestedOnly) query.fixed_suggested = true
+  // 'priority' is the backend default.
+  if (filters.sort !== 'priority') query.sort = filters.sort
   return query
 }
 
@@ -103,6 +107,14 @@ export default function Filters({ value, onChange, districts, open }: Props) {
               {name}
             </option>
           ))}
+        </select>
+      </label>
+      <label>
+        Redosled liste
+        <select value={value.sort} onChange={(e) => set('sort', e.target.value as DamageSort)}>
+          <option value="priority">Po prioritetu popravke</option>
+          <option value="severity">Po ozbiljnosti</option>
+          <option value="last_seen">Najskorije viđena</option>
         </select>
       </label>
       <label className="checkbox">
