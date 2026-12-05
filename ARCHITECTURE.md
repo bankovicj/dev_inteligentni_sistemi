@@ -3,7 +3,7 @@
 > **Ovo je ugovor između BE i FE.** Ko menja endpoint, polje, enum, format telemetrije ili env promenljivu, prvo menja ovaj fajl, pa onda kod, i upisuje red u [Changelog ugovora](#11-changelog-ugovora).
 > Ako se kod i ovaj dokument razlikuju, to je bag i ispravlja se odmah.
 
-**Verzija ugovora:** `0.3.2` (nacrt; implementirano: `GET /api/health`)
+**Verzija ugovora:** `0.3.3` (nacrt; implementirano: health, stats, oštećenja bez `/report`)
 
 Oznake statusa za svaki endpoint: 🟡 planirano · 🔵 u izradi · 🟢 implementirano i testirano · ⚪ opciono (ako ostane vremena)
 
@@ -319,6 +319,7 @@ Nije deo API-ja. Koristi ga samo `tools/smoke.py` za merenje tačnosti na našim
 | report_created_at | datetime \| null | |
 | report_auto | bool | `true` ako je prijavu napravio sistem po pravilu, `false` ako ju je pokrenuo korisnik |
 | updated_at | datetime | |
+| confidence_sum | float | interno (ne ide u API): težina centroida pri klasterovanju, zbir `confidence` detekcija |
 
 ---
 
@@ -429,9 +430,9 @@ Greške: `400` ako telemetrija nije validna (`detail` kaže šta fali), `413` ak
 
 | Status | Metoda | Putanja | Opis |
 |---|---|---|---|
-| 🟡 | GET | `/api/damages` | Lista sa filterima, sortirana po prioritetu |
-| 🟡 | GET | `/api/damages/{id}` | Detalj sa detekcijama i prijavom |
-| 🟡 | PATCH | `/api/damages/{id}` | Promena statusa |
+| 🟢 | GET | `/api/damages` | Lista sa filterima, sortirana po prioritetu |
+| 🟢 | GET | `/api/damages/{id}` | Detalj sa detekcijama i prijavom |
+| 🟢 | PATCH | `/api/damages/{id}` | Promena statusa |
 | 🟡 | POST | `/api/damages/{id}/report` | Ručno generisanje prijave (šablon) |
 
 **GET `/api/damages`**: query parametri (svi opcioni):
@@ -444,9 +445,9 @@ Greške: `400` ako telemetrija nije validna (`detail` kaže šta fali), `413` ak
 | `confirmed` | `true` | samo potvrđena udarom |
 | `district` | `Palilula` | tačno poklapanje |
 | `sort` | `priority` | `priority` (podr.) \| `severity` \| `last_seen` |
-| `limit` | `200` | podr. 500 |
+| `limit` | `200` | podr. 500, najviše 5000 |
 
-→ `200 DamageOut[]`
+→ `200 DamageOut[]`. Nepoznata vrednost u `status` ili `damage_class` → `400` (`detail` kaže koje vrednosti su dozvoljene); nepoznat `sort` → `422`.
 
 **GET `/api/damages/{id}`** → `200`: `DamageOut` + polja
 ```json
@@ -470,7 +471,7 @@ Za dispečera koji želi prijavu i za oštećenje koje nije prešlo prag za auto
 | Status | Metoda | Putanja | Opis |
 |---|---|---|---|
 | 🟢 | GET | `/api/health` | Stanje i režimi rada |
-| 🟡 | GET | `/api/stats` | Zbirna statistika (kartice na mapi) |
+| 🟢 | GET | `/api/stats` | Zbirna statistika (kartice na mapi) |
 | 🟡 | POST | `/api/detect` | Detekcija na jednoj slici (demo i test modela) |
 
 **GET `/api/health`** → `{"status": "ok", "version": "0.1.0", "detector": "mock", "geocoder": "none", "auto_report": true}`
@@ -486,6 +487,7 @@ Za dispečera koji želi prijavu i za oštećenje koje nije prešlo prag za auto
   "top_streets": [ { "street": "Bulevar Nemanjića", "district": "Medijana", "count": 6, "avg_severity": 58.1 } ]
 }
 ```
+`by_*` broje sva oštećenja (sve ključeve, i sa 0). `top_streets`: najviše 5 ulica sa najviše **aktivnih** oštećenja (statusi `new`, `reported`, `in_repair`; bez onih bez ulice), pa po prosečnoj ozbiljnosti.
 
 **POST `/api/detect`**: `multipart/form-data`, polje `image` (jpg/png) →
 ```json
@@ -499,7 +501,7 @@ FE crta okvire preko slike. Ništa se ne upisuje u bazu.
 
 ### 7.4 Statički fajlovi
 
-`GET /media/{putanja}` služi fajlove iz `backend/data/` (npr. `/media/frames/88.jpg`).
+`GET /media/frames/{id}.jpg` služi isečke kadrova iz `backend/data/frames/`. Javan je **samo** taj folder: baza i otpremljeni video snimci se ne služe (aplikacija je preko ngrok-a dostupna svakome ko ima link).
 
 ---
 
@@ -671,3 +673,4 @@ Stranica za telefon u držaču na šoferšajbni. Otvara se preko ngrok HTTPS lin
 | 2026-12-05 | 0.3.0 | Jovan (+AI) | Snimanje telefonom: FE stranica `/record` (PWA, preko ngrok-a, §10.1); `POST /api/trips` prima i `.webm`, limit 300 MB; `source` je `phone` \| `simulator` (uklonjen `sensor_logger` i `import_sensor_logger.py`); novi alat `export_trip.py`; vreme kadra se čita iz videa (VFR) |
 | 2026-12-05 | 0.3.1 | Jovan (+AI) | FE i BE mogu biti na različitim laptopima: FE env `BACKEND_URL` za Vite proxy (umesto `VITE_API_BASE`); BE se za to pokreće sa `--host 0.0.0.0` (AGENTS.md §4.6). API nepromenjen |
 | 2026-12-05 | 0.3.2 | Nikola (+AI) | `simulate_trip.py` dobio `--speed` (konstantna brzina, vozi se samo početni deo rute), jer je ruta cela ulica, a video kratak. Format telemetrije i API nepromenjeni |
+| 2026-12-05 | 0.3.3 | Nikola (+AI) | Precizirano po implementaciji, bez promene polja: `/media` služi samo `frames/`; `400` za nepoznate vrednosti filtera u `GET /api/damages`, `limit` ≤ 5000; značenje `top_streets`; interno polje `Damage.confidence_sum` |

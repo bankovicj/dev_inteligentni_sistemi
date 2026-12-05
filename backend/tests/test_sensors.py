@@ -32,9 +32,9 @@ def _telemetry(**overrides) -> dict:
     return data
 
 
-def test_parse_sorts_by_time_and_converts_start_to_naive_utc():
+def test_parse_sorts_by_time_and_converts_start_to_utc():
     tel = parse_telemetry(_telemetry(started_at="2026-12-05T11:00:00+01:00"))
-    assert tel.started_at == datetime(2026, 12, 5, 10, 0)
+    assert tel.started_at == datetime(2026, 12, 5, 10, 0, tzinfo=timezone.utc)
     assert [p.t for p in tel.gps] == [0.0, 1.0]
     assert [a.t for a in tel.accel] == [0.0, 0.02]
     assert tel.gps[0].accuracy_m == 4.0 and tel.source == "phone"

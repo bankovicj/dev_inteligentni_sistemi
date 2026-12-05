@@ -2,9 +2,11 @@
 fastapi~=0.165
 uvicorn~=0.55
 pydantic-settings~=2.16
+sqlmodel~=0.0.50
 
 # AI pipeline
 numpy~=2.5
+opencv-python-headless~=5.1
 
 # Tests
 pytest~=9.2

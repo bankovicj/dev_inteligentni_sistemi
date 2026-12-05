@@ -121,6 +121,8 @@ Spisak svih zavisnosti sa jednom rečenicom „zašto“ dopisuje se ovde kad se
 | `fastapi` | Web okvir za REST API; validacija ulaza i automatska dokumentacija (`/docs`) |
 | `uvicorn` | ASGI server koji pokreće FastAPI aplikaciju |
 | `pydantic-settings` | Čita podešavanja iz env promenljivih i `backend/.env` u tipizovan objekat, pa su svi parametri na jednom mestu |
+| `sqlmodel` | Tabele baze kao Python klase (SQLAlchemy + Pydantic u jednom), SQLite bez servera |
+| `opencv-python-headless` | Čitanje kadrova iz videa, crtanje okvira, čuvanje isečaka; „headless“ ne traži grafičke sistemske biblioteke |
 | `numpy` | Obrada signala akcelerometra (pokretna medijana, traženje pikova) brzo i u par linija |
 | `pytest` | Testovi backend-a i AI logike |
 | `httpx2` | Potreban FastAPI/Starlette `TestClient`-u za testove API-ja (nova Starlette verzija ga traži umesto starog `httpx`) |
@@ -380,3 +382,4 @@ _(Ispitanici, scenario, rezultati zadataka, SUS skor, citati iz otvorenih odgovo
 | 05.12.2026. | Nikola (+AI) | Preuzet RDD2022 i analiziran (tabela i grafik po zemlji i klasi, licenca CC BY-SA 4.0); `prepare_rdd2022.py` (XML → YOLO, podskup CZ+NO+JP+IN, podela po blokovima), `train.py` i Colab notebook; tok treninga proveren lokalno na CPU-u (mini-skup, 2 epohe, brojevi nisu značajni) | Faza 3, ML; O11, O12. Bazni trening (E1) na GPU-u još nije pokrenut |
 | 05.12.2026. | Nikola (+AI) | Colab nije dodelio besplatan GPU; dodato uputstvo za trening na AMD kartici (RX 6800 XT, Linux, ROCm) i opcija `--no-amp` u `train.py` | O12 dopunjena; E1 se trenira na Colab-u ili na AMD računaru |
 | 05.12.2026. | Nikola (+AI) | AI logika kao čiste funkcije sa testovima: telemetrija i udari (`sensors.py`), fuzija (`fusion.py`), klasterovanje (`clustering.py`), ozbiljnost i prioritet (`scoring.py`); svi parametri u `config.py` | Sprint 2, [ML]; primeri iz O5 su testovi (73,8 i 26) |
+| 05.12.2026. | Nikola (+AI) | Sprint 1 BE: baza (SQLite/SQLModel), `GET/PATCH /api/damages`, `GET /api/stats`, `/media/frames`, CORS; `tools.seed` (40 oštećenja na 12 stvarnih ulica Niša iz OSM-a, 3 demo vožnje, sintetičke slike); ugovor 0.3.3 | Javno se služe samo isečci kadrova, ne baza ni video |

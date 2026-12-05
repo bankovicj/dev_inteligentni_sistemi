@@ -94,11 +94,11 @@ Razvoj je podeljen u 6 sprintova po ~1–1,5 nedelju. ML trening (Nikola) teče 
 ### Sprint 1 – Kostur i ugovor (sve radi sa lažnim podacima)
 
 **BE**
-- [ ] `config.py`, `db.py`, `models.py` (Trip, Detection, Damage + enumi), `schemas.py`
-- [ ] `GET /api/damages`, `GET /api/damages/{id}`, `PATCH /api/damages/{id}`, `GET /api/stats`
-- [ ] `tools/seed.py`: ~40 demo oštećenja na stvarnim ulicama Niša (različite klase, ozbiljnosti i statusi)
-- [ ] `/media` static; CORS za :5173
-- [ ] `tests/test_api.py`: smoke testovi gornjih endpointa
+- [x] `config.py`, `db.py`, `models.py` (Trip, Detection, Damage + enumi), `schemas.py`
+- [x] `GET /api/damages`, `GET /api/damages/{id}`, `PATCH /api/damages/{id}`, `GET /api/stats`
+- [x] `tools/seed.py`: ~40 demo oštećenja na stvarnim ulicama Niša (različite klase, ozbiljnosti i statusi; 12 ulica iz OSM-a, 3 demo vožnje, sintetičke slike kadrova sa okvirom)
+- [x] `/media` static; CORS za :5173 (javno je samo `/media/frames/`, ne baza i ne video snimci)
+- [x] `tests/test_api.py`: smoke testovi gornjih endpointa
 
 **FE**
 - [ ] `api/client.ts` + `hooks/useFetch.ts`
@@ -123,7 +123,7 @@ Razvoj je podeljen u 6 sprintova po ~1–1,5 nedelju. ML trening (Nikola) teče 
 - [x] **[ML]** `services/scoring.py`: `severity`, `severity_level`, `priority` + testovi
 - [x] `sample_data/trips/dev1/` (razvojni video + simulirana telemetrija)
 - [ ] `tools/smoke.py` (AGENTS.md §4.4, korak 4): upload iz `sample_data/trips/<ime>`, čekanje obrade, ispis rezultata i precision/recall po `ground_truth.json`
-- [ ] `tools/seed.py --reset`
+- [x] `tools/seed.py --reset` (urađeno u Sprintu 1; briše `data/` samo ako u njemu nema tuđih fajlova)
 
 **FE**
 - [ ] `TripsPage`: lista vožnji + forma za upload (video, telemetrija, naziv, `video_offset_s`)

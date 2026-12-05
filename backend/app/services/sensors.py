@@ -34,7 +34,7 @@ class AccelSample:
 
 @dataclass
 class Telemetry:
-    started_at: datetime  # UTC, naive
+    started_at: datetime  # UTC
     source: str | None
     gps: list[GpsPoint]
     accel: list[AccelSample]
@@ -64,9 +64,8 @@ def _parse_time(value) -> datetime:
         dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError as e:
         raise TelemetryError("Telemetrija: 'started_at' mora biti vreme u ISO 8601 formatu") from e
-    if dt.tzinfo is not None:
-        dt = dt.astimezone(timezone.utc).replace(tzinfo=None)
-    return dt
+    # without an offset the time is taken as UTC
+    return dt.astimezone(timezone.utc) if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
 def _fill_speeds(points: list[dict]) -> None:
