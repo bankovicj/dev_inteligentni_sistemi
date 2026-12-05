@@ -47,6 +47,8 @@ def main() -> None:
     p.add_argument("--name", default="train")
     p.add_argument("--patience", type=int, default=20, help="early stop after N epochs without val improvement")
     p.add_argument("--export-to", type=Path, help="copy best.pt here when done (e.g. weights/best.pt)")
+    p.add_argument("--amp", action=argparse.BooleanOptionalAction, default=True,
+                   help="mixed precision; --no-amp if training fails or loss is NaN (e.g. on some AMD GPUs)")
     args = p.parse_args()
 
     from ultralytics import YOLO
@@ -56,7 +58,7 @@ def main() -> None:
     model.train(
         data=args.data, epochs=args.epochs, imgsz=args.imgsz, batch=args.batch, device=args.device,
         workers=args.workers, patience=args.patience, project=str(project), name=args.name,
-        exist_ok=True, seed=0, plots=True,
+        exist_ok=True, seed=0, plots=True, amp=args.amp,
     )
     run_dir = project / args.name
     best = YOLO(run_dir / "weights" / "best.pt")
