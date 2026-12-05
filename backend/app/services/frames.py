@@ -20,6 +20,16 @@ CLASS_LABELS = {
 }
 
 
+MAX_FRAME_WIDTH = 1280  # saved frames are downscaled to this width
+
+
+def fit_width(frame: np.ndarray, max_width: int = MAX_FRAME_WIDTH) -> np.ndarray:
+    h, w = frame.shape[:2]
+    if w <= max_width:
+        return frame
+    return cv2.resize(frame, (max_width, round(h * max_width / w)), interpolation=cv2.INTER_AREA)
+
+
 def draw_detection(frame: np.ndarray, bbox: tuple[float, float, float, float], damage_class: str,
                    confidence: float) -> np.ndarray:
     """Copy of the frame with the normalized bbox [x, y, w, h] and a 'class 0.81' label."""

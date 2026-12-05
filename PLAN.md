@@ -113,16 +113,16 @@ Razvoj je podeljen u 6 sprintova po ~1–1,5 nedelju. ML trening (Nikola) teče 
 ### Sprint 2 – Pipeline sa mock detektorom
 
 **BE**
-- [ ] `POST /api/trips` (upload u `data/uploads/{id}/`, validacija telemetrije, `BackgroundTasks`)
-- [ ] `GET /api/trips`, `GET /api/trips/{id}` (sa `route`, `progress`), `GET /api/trips/{id}/detections`
+- [x] `POST /api/trips` (upload u `data/uploads/{id}/`, validacija telemetrije, `BackgroundTasks`)
+- [x] `GET /api/trips`, `GET /api/trips/{id}` (sa `route`, `progress`), `GET /api/trips/{id}/detections`
 - [x] `services/sensors.py`: `parse_telemetry`, `interpolate_gps`, `detect_shocks` + testovi
-- [ ] `services/detector.py`: `MockDetector` + `get_detector()`
-- [ ] `services/pipeline.py`: `sample_frames` (OpenCV), `process_trip`, čuvanje kadrova sa bbox-om
+- [x] `services/detector.py`: `MockDetector` + `get_detector()`
+- [x] `services/pipeline.py`: `sample_frames` (OpenCV), `process_trip`, čuvanje kadrova sa bbox-om (neuspela obrada briše svoje delimične rezultate; vožnje prekinute restartom servera dobijaju `failed`)
 - [x] **[ML]** `services/fusion.py`: `locate_detection` + testovi (udar u prozoru / bez udara / bez akcelerometra)
 - [x] **[ML]** `services/clustering.py`: `haversine_m`, `assign` + testovi (ista rupa iz 2 vožnje → 1 Damage; rupa i pukotina na 3 m → 2 Damage)
 - [x] **[ML]** `services/scoring.py`: `severity`, `severity_level`, `priority` + testovi
 - [x] `sample_data/trips/dev1/` (razvojni video + simulirana telemetrija)
-- [ ] `tools/smoke.py` (AGENTS.md §4.4, korak 4): upload iz `sample_data/trips/<ime>`, čekanje obrade, ispis rezultata i precision/recall po `ground_truth.json`
+- [x] `tools/smoke.py` (AGENTS.md §4.4, korak 4): upload iz `sample_data/trips/<ime>`, čekanje obrade, ispis rezultata i precision/recall po `ground_truth.json`
 - [x] `tools/seed.py --reset` (urađeno u Sprintu 1; briše `data/` samo ako u njemu nema tuđih fajlova)
 
 **FE**

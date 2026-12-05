@@ -123,9 +123,10 @@ Spisak svih zavisnosti sa jednom rečenicom „zašto“ dopisuje se ovde kad se
 | `pydantic-settings` | Čita podešavanja iz env promenljivih i `backend/.env` u tipizovan objekat, pa su svi parametri na jednom mestu |
 | `sqlmodel` | Tabele baze kao Python klase (SQLAlchemy + Pydantic u jednom), SQLite bez servera |
 | `opencv-python-headless` | Čitanje kadrova iz videa, crtanje okvira, čuvanje isečaka; „headless“ ne traži grafičke sistemske biblioteke |
+| `python-multipart` | FastAPI ga traži za prijem fajlova (`multipart/form-data`) pri otpremanju vožnje |
 | `numpy` | Obrada signala akcelerometra (pokretna medijana, traženje pikova) brzo i u par linija |
 | `pytest` | Testovi backend-a i AI logike |
-| `httpx2` | Potreban FastAPI/Starlette `TestClient`-u za testove API-ja (nova Starlette verzija ga traži umesto starog `httpx`) |
+| `httpx2` | Potreban FastAPI/Starlette `TestClient`-u za testove API-ja (nova Starlette verzija ga traži umesto starog `httpx`); koristi ga i `tools.smoke` za pozive ka serveru |
 | `ultralytics` (samo `ml/`) | Trening, evaluacija (mAP, matrica konfuzije) i inferencija YOLO modela; povlači PyTorch |
 | `pillow`, `matplotlib` (samo `ml/`) | Smanjivanje velikih slika pri pripremi skupa i grafik statistike skupa; obe već dolaze uz Ultralytics |
 
@@ -383,3 +384,4 @@ _(Ispitanici, scenario, rezultati zadataka, SUS skor, citati iz otvorenih odgovo
 | 05.12.2026. | Nikola (+AI) | Colab nije dodelio besplatan GPU; dodato uputstvo za trening na AMD kartici (RX 6800 XT, Linux, ROCm) i opcija `--no-amp` u `train.py` | O12 dopunjena; E1 se trenira na Colab-u ili na AMD računaru |
 | 05.12.2026. | Nikola (+AI) | AI logika kao čiste funkcije sa testovima: telemetrija i udari (`sensors.py`), fuzija (`fusion.py`), klasterovanje (`clustering.py`), ozbiljnost i prioritet (`scoring.py`); svi parametri u `config.py` | Sprint 2, [ML]; primeri iz O5 su testovi (73,8 i 26) |
 | 05.12.2026. | Nikola (+AI) | Sprint 1 BE: baza (SQLite/SQLModel), `GET/PATCH /api/damages`, `GET /api/stats`, `/media/frames`, CORS; `tools.seed` (40 oštećenja na 12 stvarnih ulica Niša iz OSM-a, 3 demo vožnje, sintetičke slike); ugovor 0.3.3 | Javno se služe samo isečci kadrova, ne baza ni video |
+| 05.12.2026. | Nikola (+AI) | Sprint 2 BE: `POST/GET /api/trips`, detekcije vožnje, `MockDetector`, `pipeline.process_trip` (kadrovi → detekcija → fuzija → klasterovanje → bodovanje), `tools.smoke`. Provera na `dev1` (mock): 4/4 simulirane rupe nađene i potvrđene udarom, lažne su samo nasumične pukotine mock-a; ista vožnja drugi put → iste rupe dobijaju `trips_count` 2 i +3,3 poena ozbiljnosti, bez duplikata; 56 s videa obrađeno za 2 s | Brojevi iz mock režima ne govore ništa o tačnosti modela, samo da tok radi |

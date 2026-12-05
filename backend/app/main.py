@@ -7,12 +7,14 @@ from fastapi.staticfiles import StaticFiles
 from app import __version__
 from app.config import settings
 from app.db import create_db
-from app.routers import damages, misc
+from app.routers import damages, misc, trips
+from app.services.pipeline import fail_interrupted_trips
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     create_db()
+    fail_interrupted_trips()
     yield
 
 
@@ -32,6 +34,7 @@ app.add_middleware(
 
 app.include_router(misc.router)
 app.include_router(damages.router)
+app.include_router(trips.router)
 
 # Frame crops: /media/frames/88.jpg -> <DATA_DIR>/frames/88.jpg. Only this folder is public,
 # never the database or the uploaded videos.
