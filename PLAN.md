@@ -126,11 +126,11 @@ Razvoj je podeljen u 6 sprintova po ~1–1,5 nedelju. ML trening (Nikola) teče 
 - [ ] `tools/seed.py --reset`
 
 **FE**
-- [ ] `TripsPage`: lista vožnji + forma za upload (video, telemetrija, naziv, `video_offset_s`)
-- [ ] Polling statusa na 2 s, progress bar, prikaz greške
-- [ ] `TripPage`: ruta kao polyline, detekcije kao tačke (potvrđene i nepotvrđene različito), osnovna statistika vožnje
-- [ ] `DamagePage`: podaci, istorija detekcija, promena statusa
-- [ ] `BBoxImage`: slika kadra sa nacrtanim okvirom (ako BE već nacrta okvir, samo `<img>`)
+- [x] `TripsPage`: lista vožnji + forma za upload (video, telemetrija, naziv, `video_offset_s`)
+- [x] Polling statusa na 2 s, progress bar, prikaz greške
+- [x] `TripPage`: ruta kao polyline, detekcije kao tačke (potvrđene i nepotvrđene različito), osnovna statistika vožnje
+- [x] `DamagePage`: podaci, istorija detekcija, promena statusa
+- [x] `BBoxImage`: slika kadra sa nacrtanim okvirom (ako BE već nacrta okvir, samo `<img>`) (za sada samo `<img>`, jer BE crta okvir na kadru; crtanje okvira na FE stiže sa `DetectPage` u Sprintu 4)
 
 **Demo:** upload `dev1` → obrada → nova oštećenja na mapi. Ista vožnja ponovo → postojeća oštećenja dobijaju `trips_count` 2 umesto da nastanu duplikati (u mock režimu).
 
