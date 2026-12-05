@@ -86,6 +86,15 @@ $PY ml/train.py --data ml/datasets/rdd2022-yolo/data.yaml --model yolo11n.pt --e
 
 **Prekinut trening** (bilo koja opcija): ista komanda sa `--resume` nastavlja trening `--name` od poslednje epohe (`runs/<ime>/weights/last.pt`), sa istim podešavanjima, pa radi evaluaciju na test podeli kao i obično.
 
+**Nastavak na drugom računaru** (npr. Colab je prekinuo, a GPU više nije dostupan). Checkpoint pamti putanje sa Colab-a (`/content/...`), a `--resume` ih zamenjuje lokalnim: skupom iz `--data` i folderom `--project/--name`.
+1. Sa Drive-a preuzeti ceo folder `MyDrive/rupai/runs/<ime>` (bar `weights/last.pt` i `results.csv`) i staviti ga u `backend/ml/runs/<ime>/`.
+2. Lokalno napraviti isti skup (korak 2, iste zemlje i podrazumevani `--seed`, pa je i podela ista).
+3. Nastaviti:
+   ```bash
+   $PY ml/train.py --resume --name <ime> --data ml/datasets/rdd2022-yolo/data.yaml --device 0 --export-to weights/best.pt
+   ```
+   Epohe, veličina slike i ostala podešavanja se uzimaju iz checkpoint-a. Veličina batch-a takođe, osim ako se zada `--batch` (npr. `--batch 16` kad grafička ima manje memorije nego Colab-ova). Mešovita preciznost (`--amp`) se pri nastavku ne može menjati: ako na AMD kartici trening pukne ili gubitak postane `nan`, pokreće se nov trening sa `--no-amp`.
+
 Brza provera da ceo tok radi (i na CPU-u, ~15 s):
 ```bash
 $PY ml/prepare_rdd2022.py build --root ml/datasets/RDD2022 --out ml/datasets/rdd2022-mini --max-images 40
