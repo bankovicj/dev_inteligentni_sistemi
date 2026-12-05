@@ -1,0 +1,6 @@
+# Only for DETECTOR=yolo (the real model). Mock mode and the tests need just requirements.txt.
+# The CPU build of PyTorch is enough for inference and is ~10x smaller than the default CUDA build on Linux
+# (on Windows and macOS pip installs the CPU build anyway).
+--extra-index-url https://download.pytorch.org/whl/cpu
+-r requirements.txt
+ultralytics~=8.4

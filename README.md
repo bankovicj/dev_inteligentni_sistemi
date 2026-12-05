@@ -24,8 +24,8 @@ Preduslovi: Python 3.11+, Node.js 20+. GPU nije potreban.
 cd backend
 python -m venv .venv                       # Linux/macOS: python3 -m venv .venv
 PY=.venv/Scripts/python                    # Linux/macOS: PY=.venv/bin/python   (PowerShell: koristi .venv\Scripts\python)
-$PY -m pip install -r requirements.txt
-cp .env.example .env                       # DETECTOR=yolo za pravi model, mock za rad bez modela
+$PY -m pip install -r requirements.txt     # za pravi model umesto toga: -r requirements-yolo.txt
+cp .env.example .env                       # DETECTOR=yolo za pravi model (weights/best.pt), mock za rad bez modela
 $PY -m uvicorn app.main:app --reload --port 8000
 ```
 

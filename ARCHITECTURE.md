@@ -3,7 +3,7 @@
 > **Ovo je ugovor između BE i FE.** Ko menja endpoint, polje, enum, format telemetrije ili env promenljivu, prvo menja ovaj fajl, pa onda kod, i upisuje red u [Changelog ugovora](#11-changelog-ugovora).
 > Ako se kod i ovaj dokument razlikuju, to je bag i ispravlja se odmah.
 
-**Verzija ugovora:** `0.3.5` (nacrt; implementirano: health, stats, oštećenja bez `/report`, vožnje)
+**Verzija ugovora:** `0.3.6` (nacrt; implementirano: health, stats, oštećenja bez `/report`, vožnje, detekcija na slici)
 
 Oznake statusa za svaki endpoint: 🟡 planirano · 🔵 u izradi · 🟢 implementirano i testirano · ⚪ opciono (ako ostane vremena)
 
@@ -119,7 +119,7 @@ backend/
       damages.py         /api/damages... (+ report)
       misc.py            /api/health, /api/stats, /api/detect
     services/
-      detector.py        Detector protokol, YoloDetector, MockDetector, get_detector()
+      detector.py        Detector protokol, YoloDetector, MockDetector, get_detector(), detect_image()
       sensors.py         parse_telemetry, interpolate_gps, detect_shocks
       fusion.py          locate_detection
       clustering.py      haversine_m, assign
@@ -140,8 +140,9 @@ backend/
     requirements.txt     samo za trening (ultralytics)
     datasets/, runs/     lokalno, nisu u git-u
   weights/best.pt
-  tests/                 test_sensors.py, test_fusion.py, test_clustering.py, test_scoring.py, test_reports.py, test_api.py
-  requirements.txt
+  tests/                 test_sensors.py, test_fusion.py, test_clustering.py, test_scoring.py, test_detector.py, test_api.py, test_pipeline.py, test_recording.py, …
+  requirements.txt       server u mock režimu i testovi
+  requirements-yolo.txt  + Ultralytics i PyTorch (CPU) za DETECTOR=yolo
   .env.example
 frontend/
   src/
@@ -474,7 +475,7 @@ Za dispečera koji želi prijavu i za oštećenje koje nije prešlo prag za auto
 |---|---|---|---|
 | 🟢 | GET | `/api/health` | Stanje i režimi rada |
 | 🟢 | GET | `/api/stats` | Zbirna statistika (kartice na mapi) |
-| 🟡 | POST | `/api/detect` | Detekcija na jednoj slici (demo i test modela) |
+| 🟢 | POST | `/api/detect` | Detekcija na jednoj slici (demo i test modela) |
 
 **GET `/api/health`** → `{"status": "ok", "version": "0.1.0", "detector": "mock", "geocoder": "none", "auto_report": true}`
 
@@ -499,7 +500,9 @@ Za dispečera koji želi prijavu i za oštećenje koje nije prešlo prag za auto
   "inference_ms": 84
 }
 ```
-FE crta okvire preko slike. Ništa se ne upisuje u bazu.
+FE crta okvire preko slike. Ništa se ne upisuje u bazu. `bbox` je `[x, y, w, h]` normalizovan, `(x, y)` gornji levi ugao (isto kao u `DetectionOut`); vraćaju se samo detekcije sa `confidence ≥ DETECTION_CONF`. `inference_ms` je vreme samog modela (bez prijema i dekodiranja slike).
+Greške: `400` „Slika mora biti .jpg ili .png“ (po ekstenziji imena fajla), `400` „Fajl nije ispravna slika“, `413` „Slika je veća od 20 MB“.
+U `mock` režimu svaka slika dobija jednu izmišljenu udarnu rupu koja zavisi samo od bajtova slike (ista slika → isti odgovor), da bi FE imao šta da crta bez modela.
 
 ### 7.4 Statički fajlovi
 
@@ -679,3 +682,4 @@ Stranica za telefon u držaču na šoferšajbni. Otvara se preko ngrok HTTPS lin
 | 2026-12-05 | 0.3.3 | Jovan (+AI) | §10.1 pojašnjenja posle implementacije `/record`: telefon koji stoji dobija ponovljenu poslednju GPS poziciju (na startu `t = 0`, zatim posle 2 s bez nove); Chromium-ov `video/mp4` sadrži VP9 kodek. Format telemetrije i API nepromenjeni |
 | 2026-12-05 | 0.3.4 | Nikola (+AI) | Precizirano po implementaciji, bez promene polja: `/media` služi samo `frames/`; `400` za nepoznate vrednosti filtera u `GET /api/damages`, `limit` ≤ 5000; značenje `top_streets`; interno polje `Damage.confidence_sum` |
 | 2026-12-05 | 0.3.5 | Nikola (+AI) | Vožnje implementirane; precizirane greške `POST /api/trips` (400 za tip videa, 413 i za telemetriju > 50 MB), poruke za `409`, vožnje prekinute restartom servera prelaze u `failed`, klasterovanje ne pripaja oštećenjima u statusu `fixed`. Polja nepromenjena |
+| 2026-12-05 | 0.3.6 | Nikola (+AI) | `POST /api/detect` implementiran: greške `400`/`413`, ponašanje u `mock` režimu, `bbox` kao u `DetectionOut`. `DETECTOR=yolo` traži `requirements-yolo.txt` i `MODEL_PATH`; bez modela server ne startuje (jasna poruka), umesto da vožnje padaju jedna po jedna. Polja nepromenjena |

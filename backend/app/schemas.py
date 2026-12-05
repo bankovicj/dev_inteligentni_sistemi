@@ -39,6 +39,19 @@ class HealthOut(BaseModel):
     auto_report: bool
 
 
+class DetectBox(BaseModel):
+    damage_class: DamageClass
+    confidence: float
+    bbox: list[float]
+
+
+class DetectOut(BaseModel):
+    width: int
+    height: int
+    detections: list[DetectBox]
+    inference_ms: int
+
+
 class TripOut(BaseModel):
     id: int
     name: str

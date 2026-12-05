@@ -85,7 +85,7 @@ Prvi put:
 ```bash
 cd backend
 python -m venv .venv                 # Linux/macOS: python3 -m venv .venv
-$PY -m pip install -r requirements.txt
+$PY -m pip install -r requirements.txt   # za DETECTOR=yolo: -r requirements-yolo.txt (+ Ultralytics i PyTorch za CPU)
 cp .env.example .env                 # PowerShell: Copy-Item .env.example .env
 ```
 Pokretanje:
