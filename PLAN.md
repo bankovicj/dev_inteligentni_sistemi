@@ -52,8 +52,8 @@ Plan prati faze iz zadatka predmeta (*Inteligentni sistemi 2026/27 – Projekat,
 - [ ] Prvi nacrt modela podataka i API-ja dogovoren i upisan u ARCHITECTURE.md (verzija 0.1.0 ✔ postoji, proći zajedno)
 
 ### FE
-- [ ] Inicijalizacija `frontend/`: Vite + React + TS, react-router, Vite proxy ka :8000
-- [ ] Skica ekrana (papir/Figma/Excalidraw): mapa, detalj, vožnje. Ide u izveštaj kao ilustracija funkcionalnosti
+- [x] Inicijalizacija `frontend/`: Vite + React + TS, react-router, Vite proxy ka :8000
+- [x] Skica ekrana (papir/Figma/Excalidraw): mapa, detalj, vožnje. Ide u izveštaj kao ilustracija funkcionalnosti → [reports/img/skica-ekrana.svg](reports/img/skica-ekrana.svg) (mapa, detalj, vožnje, `/record`)
 
 ---
 
@@ -144,7 +144,7 @@ Cilj: vožnje snimamo telefonom preko browser-a, sa pravim GPS-om i akcelerometr
 - [ ] Probati postavku sa dva laptopa (AGENTS.md §4.6): BE na jačem laptopu (`--host 0.0.0.0`), FE + ngrok na drugom; prvo varijanta A (ista mreža / hotspot)
 
 **FE**
-- [ ] `vite.config.ts`: `server.allowedHosts` za ngrok/cloudflare domene; proxy ka `BACKEND_URL` iz `.env.local` (`changeOrigin`, header `ngrok-skip-browser-warning`)
+- [x] `vite.config.ts`: `server.allowedHosts` za ngrok/cloudflare domene; proxy ka `BACKEND_URL` iz `.env.local` (`changeOrigin`, header `ngrok-skip-browser-warning`) (urađeno odmah pri inicijalizaciji u fazi 2)
 - [ ] `RecordPage` (`/record`), prikaz za mobilni: dugme za dozvole (uključujući `DeviceMotionEvent.requestPermission()` na iOS-u), pregled kamere, status GPS-a i akcelerometra
 - [ ] `useCamera.ts`: `getUserMedia` (zadnja kamera, 720p) + `MediaRecorder` (izbor podržanog tipa, ~2,5 Mbps)
 - [ ] `useSensors.ts`: `watchPosition` + `devicemotion` → telemetrija v1 sa istim satom kao video (`t0` pri startu)

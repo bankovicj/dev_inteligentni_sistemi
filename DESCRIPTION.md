@@ -71,7 +71,11 @@ Slogan: *„Ti voziš, RupAI prijavljuje.“*
 | 3 | Spajanje nalaza iz više vožnji | Prostorno klasterovanje | Bez toga bi jedna rupa postala 20 tačaka na mapi |
 | 4 | Ocena ozbiljnosti, prioriteta i automatska prijava | Višekriterijumsko bodovanje (ekspertska pravila) + pravilo odlučivanja | Rangiranje kombinuje više nesigurnih signala; sistem sam odlučuje šta je dovoljno ozbiljno i pouzdano da se prijavi |
 
-### 3.3 Van opsega MVP-a (svesno)
+### 3.3 Skica ekrana
+
+Wireframe četiri glavna ekrana (mapa sa listom prioriteta, detalj oštećenja sa prijavom, vožnje sa otpremanjem, snimanje telefonom): [reports/img/skica-ekrana.svg](reports/img/skica-ekrana.svg). Podaci na skici su ilustrativni.
+
+### 3.4 Van opsega MVP-a (svesno)
 Nativna mobilna aplikacija i snimanje u pozadini, detekcija u realnom vremenu na telefonu, nalozi i uloge korisnika, stvarno slanje prijava i integracija sa gradskim sistemima, LLM asistent za pitanja o stanju ulica, merenje dubine rupe, stvarni podaci o saobraćaju. Obrazloženja su u odlukama [O1](#o1-snimanje-telefonom-preko-browser-a-bez-nativne-aplikacije) i [O6](#o6-prijava-po-šablonu-bez-llm-a).
 
 ---
@@ -109,7 +113,10 @@ Spisak svih zavisnosti sa jednom rečenicom „zašto“ dopisuje se ovde kad se
 
 | Paket | Zašto |
 |---|---|
-| _(popunjava se tokom razvoja)_ | |
+| `react`, `react-dom` (18) | UI biblioteka; verzija 18 jer je `react-leaflet` 4 (mapa) vezan za nju |
+| `react-router` (7) | Rute stranica (`/`, `/trips`, `/damages/:id`, ...). Uzeta je v7 umesto v6 jer `npm audit` za v6 prijavljuje poznate ranjivosti; API koji koristimo je isti, a v7 radi i sa React-om 18 |
+| `vite`, `@vitejs/plugin-react` (dev) | Dev server sa proxy-jem ka BE-u i build; brži i jednostavniji od webpack-a |
+| `typescript`, `@types/react`, `@types/react-dom`, `@types/node` (dev) | Provera tipova pri build-u; tipovi API-ja se pišu 1:1 po ugovoru, pa se neslaganje sa BE-om vidi pri kompajliranju |
 
 ---
 
@@ -309,3 +316,4 @@ _(Ispitanici, scenario, rezultati zadataka, SUS skor, citati iz otvorenih odgovo
 | 05.12.2026. | Jovan (+AI) | Postavka sa dva laptopa (BE na jednom, FE + ngrok na drugom), `BACKEND_URL` za Vite proxy (ugovor v0.3.1) | dopuna O10 |
 | 05.12.2026. | Jovan (+AI) | Pravila za kratke izveštaje po fazama (`reports/faza-N.md`, 2–4 strane, na zahtev) u AGENTS.md §10 | |
 | 05.12.2026. | Jovan (+AI) | Razvojni vs. finalni repo: `.gitattributes` (export-ignore za razvojne fajlove), tagovi po sprintu/fazi, README pisan za finalni repo | AGENTS.md §8.1 |
+| 05.12.2026. | Jovan (+AI) | Faza 2, FE: inicijalizovan `frontend/` (Vite 8 + React 18 + TS, react-router 7), Vite proxy `/api` i `/media` ka `BACKEND_URL` (sa podrškom za ngrok); skica ekrana za izveštaj | react-router 7 umesto 6 zbog ranjivosti u v6 |
