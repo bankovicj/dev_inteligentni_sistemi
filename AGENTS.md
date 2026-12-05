@@ -95,7 +95,7 @@ $PY -m uvicorn app.main:app --reload --port 8000
 # Swagger: http://localhost:8000/docs   ·   health: http://localhost:8000/api/health
 ```
 - Režim rada se bira u `backend/.env`: `DETECTOR=mock|yolo`, `GEOCODER=none|nominatim` (sve promenljive su u ARCHITECTURE.md §9).
-- Čist početak: `$PY -m tools.seed --reset` briše `backend/data/` i puni bazu demo oštećenjima. Bez `--reset` samo dodaje. Ako `backend/data/` obrišeš ručno, baza se pravi ponovo pri startu.
+- Čist početak: `$PY -m tools.seed --reset` prazni bazu, briše otpremljene snimke i isečke kadrova, pa puni bazu demo oštećenjima (radi i dok server radi). Bez `--reset` samo dodaje. Ako `backend/data/` obrišeš ručno, baza se pravi ponovo pri startu.
 
 ### 4.3 Frontend (port 5173)
 Isto na svim sistemima:

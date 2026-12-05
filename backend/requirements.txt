@@ -2,7 +2,15 @@
 fastapi~=0.165
 uvicorn~=0.55
 pydantic-settings~=2.16
+sqlmodel~=0.0.50
+python-multipart~=0.0.34
+
+# AI pipeline
+numpy~=2.5
+opencv-python-headless~=5.1
+
+# HTTP client for tests (FastAPI TestClient) and tools.smoke
+httpx2~=2.18
 
 # Tests
 pytest~=9.2
-httpx2~=2.18

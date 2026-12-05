@@ -3,7 +3,7 @@
 > **Ovo je ugovor između BE i FE.** Ko menja endpoint, polje, enum, format telemetrije ili env promenljivu, prvo menja ovaj fajl, pa onda kod, i upisuje red u [Changelog ugovora](#11-changelog-ugovora).
 > Ako se kod i ovaj dokument razlikuju, to je bag i ispravlja se odmah.
 
-**Verzija ugovora:** `0.3.3` (nacrt; implementirano: `GET /api/health`)
+**Verzija ugovora:** `0.3.5` (nacrt; implementirano: health, stats, oštećenja bez `/report`, vožnje)
 
 Oznake statusa za svaki endpoint: 🟡 planirano · 🔵 u izradi · 🟢 implementirano i testirano · ⚪ opciono (ako ostane vremena)
 
@@ -89,13 +89,13 @@ Koraci u `services/pipeline.py::process_trip` (svaki korak je čista funkcija iz
    - `a = sqrt(x² + y² + z²)` – intenzitet ne zavisi od orijentacije telefona;
    - `a_dyn = a − medijana(a, prozor 1 s)` – uklanja gravitaciju i sporu promenu;
    - pik gde je `|a_dyn| > SHOCK_THRESHOLD_MS2`; pikovi bliži od 0,3 s spajaju se u jedan → `Shock(t, magnitude_ms2)`.
-3. **Uzorkovanje kadrova** (`pipeline.sample_frames`): uzima se `SAMPLE_FPS` kadrova u sekundi. Vreme kadra se čita iz videa (`CAP_PROP_POS_MSEC`), a ne računa iz rednog broja kadra, jer snimak iz browser-a ima promenljiv broj kadrova u sekundi. Kadar se preskače ako je brzina (interpolirana iz GPS-a) manja od `MIN_SPEED_MPS`, jer vozilo stoji i ponavlja isti prizor.
+3. **Uzorkovanje kadrova** (`pipeline.sample_frames`): uzima se `SAMPLE_FPS` kadrova u sekundi (prvi kadar na ili posle svakog trenutka 0, 0,5, 1,0 … s; posle pauze u snimku ne nastaje „rafal“ kadrova). Vreme kadra se čita iz videa (`CAP_PROP_POS_MSEC`), a ne računa iz rednog broja kadra, jer snimak iz browser-a ima promenljiv broj kadrova u sekundi. Kadar se preskače ako je brzina (interpolirana iz GPS-a) manja od `MIN_SPEED_MPS`, jer vozilo stoji i ponavlja isti prizor.
 4. **Detekcija na kadru** (`detector.detect(frame)`) → lista `(damage_class, confidence, bbox)`. Zadržavaju se detekcije sa `confidence ≥ DETECTION_CONF`.
 5. **Fuzija** (`fusion.locate_detection`) za svaku detekciju u trenutku `t`:
    - kamera vidi oštećenje **ispred** vozila, pa se procenjuje kada će ga vozilo preći: `t_hit = t + LOOKAHEAD_M / max(speed, 1)`;
    - traži se udar u prozoru `[t, t + SHOCK_WINDOW_S]` najbliži `t_hit`. Ako postoji, detekcija je `confirmed = true`, lokacija je GPS u trenutku udara, a `shock_ms2` je jačina udara;
    - ako udara nema, lokacija je GPS interpoliran u `t_hit`, a `confirmed = false` (vozač je možda zaobišao rupu, a pukotine često ne daju udar).
-6. **Klasterovanje** (`clustering.assign`): za svaku lociranu detekciju traži se najbliže postojeće `Damage` iste grupe (`pothole` ili `crack`) na rastojanju ≤ `CLUSTER_RADIUS_M` (haversine). Ako ga ima, detekcija se pripaja i centroid se ažurira kao težinska sredina (težina = `confidence`). Ako ga nema, pravi se novo `Damage`.
+6. **Klasterovanje** (`clustering.assign`): za svaku lociranu detekciju traži se najbliže postojeće `Damage` iste grupe (`pothole` ili `crack`) na rastojanju ≤ `CLUSTER_RADIUS_M` (haversine). Ako ga ima, detekcija se pripaja i centroid se ažurira kao težinska sredina (težina = `confidence`). Ako ga nema, pravi se novo `Damage`. Oštećenja u statusu `fixed` se ne uzimaju u obzir (oštećenje na istom mestu je novo), a `rejected` se uzimaju (da se ista lažna detekcija ne bi ponovo pojavila kao novo oštećenje).
 7. **Geokodiranje** (`geocoding.reverse`): samo za **nova** oštećenja (ulica, opština, tip puta; tip puta treba za prioritet). Keš po koordinatama zaokruženim na 4 decimale (~10 m). Nominatim dozvoljava najviše 1 zahtev u sekundi.
 8. **Bodovanje** (`scoring.severity`, `scoring.priority`): ponovo se računa za svako dodirnuto `Damage`, po formulama iz [§8](#8-ai-logika-i-parametri).
 9. **Automatska prijava** (`reports.should_auto_report`, `reports.build_report`): za svako dodirnuto `Damage` u statusu `new` koje ispunjava uslove iz [§8.6](#86-prijave-nadležnima) pravi se tekst prijave, status prelazi u `reported`, a `report_auto = true`.
@@ -128,7 +128,7 @@ backend/
       reports.py         build_report (šablon), should_auto_report (pravilo)
       pipeline.py        process_trip, sample_frames
   tools/
-    seed.py              puni bazu demo oštećenjima po Nišu (za FE razvoj); --reset briše data/
+    seed.py              puni bazu demo oštećenjima po Nišu (za FE razvoj); --reset prazni bazu, uploads/ i frames/
     smoke.py             otpremi vožnju iz sample_data, sačeka obradu, ispiše rezultat + precision/recall (§5.1)
     simulate_trip.py     generiše telemetry.json duž rute: --route, --duration, --hits (sekunde prelaska preko rupa), --speed (vozi samo početni deo rute)
     export_trip.py       kopira vožnju iz baze (video + telemetrija) u sample_data/trips/<ime> da postane test vožnja
@@ -319,6 +319,7 @@ Nije deo API-ja. Koristi ga samo `tools/smoke.py` za merenje tačnosti na našim
 | report_created_at | datetime \| null | |
 | report_auto | bool | `true` ako je prijavu napravio sistem po pravilu, `false` ako ju je pokrenuo korisnik |
 | updated_at | datetime | |
+| confidence_sum | float | interno (ne ide u API): težina centroida pri klasterovanju, zbir `confidence` detekcija |
 
 ---
 
@@ -398,10 +399,10 @@ Nije deo API-ja. Koristi ga samo `tools/smoke.py` za merenje tačnosti na našim
 
 | Status | Metoda | Putanja | Opis |
 |---|---|---|---|
-| 🟡 | POST | `/api/trips` | Upload vožnje i pokretanje obrade |
-| 🟡 | GET | `/api/trips` | Lista vožnji (najnovije prve) |
-| 🟡 | GET | `/api/trips/{id}` | Detalj vožnje sa rutom |
-| 🟡 | GET | `/api/trips/{id}/detections` | Sve detekcije u vožnji |
+| 🟢 | POST | `/api/trips` | Upload vožnje i pokretanje obrade |
+| 🟢 | GET | `/api/trips` | Lista vožnji (najnovije prve) |
+| 🟢 | GET | `/api/trips/{id}` | Detalj vožnje sa rutom |
+| 🟢 | GET | `/api/trips/{id}/detections` | Sve detekcije u vožnji |
 
 **POST `/api/trips`**: `multipart/form-data`
 
@@ -413,7 +414,9 @@ Nije deo API-ja. Koristi ga samo `tools/smoke.py` za merenje tačnosti na našim
 | `video_offset_s` | float | ne (0) |
 
 Odgovor `202 Accepted`: `TripOut` sa `status: "processing"`.
-Greške: `400` ako telemetrija nije validna (`detail` kaže šta fali), `413` ako je fajl prevelik.
+Greške: `400` ako video nije `.mp4`/`.mov`/`.webm` ili je prazan, ili telemetrija nije validna (`detail` kaže šta fali); `413` ako je video veći od 300 MB ili telemetrija veća od 50 MB. Kod greške se vožnja ne pravi.
+
+Ako server bude ponovo pokrenut dok je vožnja u obradi, pri startu ona dobija `status: "failed"` i `error` sa porukom da je treba otpremiti ponovo. Neuspela obrada ne ostavlja delimične detekcije ni oštećenja.
 
 **GET `/api/trips`** → `200 TripOut[]`
 
@@ -423,15 +426,15 @@ Greške: `400` ako telemetrija nije validna (`detail` kaže šta fali), `413` ak
 ```
 (GPS tačke, proređene na najviše 500)
 
-**GET `/api/trips/{id}/detections`** → `200 DetectionOut[]` (sortirano po `t`). `409` ako je `status != done`.
+**GET `/api/trips/{id}/detections`** → `200 DetectionOut[]` (sortirano po `t`). `409` ako je `status != done` (`detail`: „Vožnja je još u obradi“ ili „Obrada vožnje nije uspela“).
 
 ### 7.2 Oštećenja
 
 | Status | Metoda | Putanja | Opis |
 |---|---|---|---|
-| 🟡 | GET | `/api/damages` | Lista sa filterima, sortirana po prioritetu |
-| 🟡 | GET | `/api/damages/{id}` | Detalj sa detekcijama i prijavom |
-| 🟡 | PATCH | `/api/damages/{id}` | Promena statusa |
+| 🟢 | GET | `/api/damages` | Lista sa filterima, sortirana po prioritetu |
+| 🟢 | GET | `/api/damages/{id}` | Detalj sa detekcijama i prijavom |
+| 🟢 | PATCH | `/api/damages/{id}` | Promena statusa |
 | 🟡 | POST | `/api/damages/{id}/report` | Ručno generisanje prijave (šablon) |
 
 **GET `/api/damages`**: query parametri (svi opcioni):
@@ -444,9 +447,9 @@ Greške: `400` ako telemetrija nije validna (`detail` kaže šta fali), `413` ak
 | `confirmed` | `true` | samo potvrđena udarom |
 | `district` | `Palilula` | tačno poklapanje |
 | `sort` | `priority` | `priority` (podr.) \| `severity` \| `last_seen` |
-| `limit` | `200` | podr. 500 |
+| `limit` | `200` | podr. 500, najviše 5000 |
 
-→ `200 DamageOut[]`
+→ `200 DamageOut[]`. Nepoznata vrednost u `status` ili `damage_class` → `400` (`detail` kaže koje vrednosti su dozvoljene); nepoznat `sort` → `422`.
 
 **GET `/api/damages/{id}`** → `200`: `DamageOut` + polja
 ```json
@@ -470,7 +473,7 @@ Za dispečera koji želi prijavu i za oštećenje koje nije prešlo prag za auto
 | Status | Metoda | Putanja | Opis |
 |---|---|---|---|
 | 🟢 | GET | `/api/health` | Stanje i režimi rada |
-| 🟡 | GET | `/api/stats` | Zbirna statistika (kartice na mapi) |
+| 🟢 | GET | `/api/stats` | Zbirna statistika (kartice na mapi) |
 | 🟡 | POST | `/api/detect` | Detekcija na jednoj slici (demo i test modela) |
 
 **GET `/api/health`** → `{"status": "ok", "version": "0.1.0", "detector": "mock", "geocoder": "none", "auto_report": true}`
@@ -486,6 +489,7 @@ Za dispečera koji želi prijavu i za oštećenje koje nije prešlo prag za auto
   "top_streets": [ { "street": "Bulevar Nemanjića", "district": "Medijana", "count": 6, "avg_severity": 58.1 } ]
 }
 ```
+`by_*` broje sva oštećenja (sve ključeve, i sa 0). `top_streets`: najviše 5 ulica sa najviše **aktivnih** oštećenja (statusi `new`, `reported`, `in_repair`; bez onih bez ulice), pa po prosečnoj ozbiljnosti.
 
 **POST `/api/detect`**: `multipart/form-data`, polje `image` (jpg/png) →
 ```json
@@ -499,7 +503,7 @@ FE crta okvire preko slike. Ništa se ne upisuje u bazu.
 
 ### 7.4 Statički fajlovi
 
-`GET /media/{putanja}` služi fajlove iz `backend/data/` (npr. `/media/frames/88.jpg`).
+`GET /media/frames/{id}.jpg` služi isečke kadrova iz `backend/data/frames/`. Javan je **samo** taj folder: baza i otpremljeni video snimci se ne služe (aplikacija je preko ngrok-a dostupna svakome ko ima link).
 
 ---
 
@@ -673,3 +677,5 @@ Stranica za telefon u držaču na šoferšajbni. Otvara se preko ngrok HTTPS lin
 | 2026-12-05 | 0.3.1 | Jovan (+AI) | FE i BE mogu biti na različitim laptopima: FE env `BACKEND_URL` za Vite proxy (umesto `VITE_API_BASE`); BE se za to pokreće sa `--host 0.0.0.0` (AGENTS.md §4.6). API nepromenjen |
 | 2026-12-05 | 0.3.2 | Nikola (+AI) | `simulate_trip.py` dobio `--speed` (konstantna brzina, vozi se samo početni deo rute), jer je ruta cela ulica, a video kratak. Format telemetrije i API nepromenjeni |
 | 2026-12-05 | 0.3.3 | Jovan (+AI) | §10.1 pojašnjenja posle implementacije `/record`: telefon koji stoji dobija ponovljenu poslednju GPS poziciju (na startu `t = 0`, zatim posle 2 s bez nove); Chromium-ov `video/mp4` sadrži VP9 kodek. Format telemetrije i API nepromenjeni |
+| 2026-12-05 | 0.3.4 | Nikola (+AI) | Precizirano po implementaciji, bez promene polja: `/media` služi samo `frames/`; `400` za nepoznate vrednosti filtera u `GET /api/damages`, `limit` ≤ 5000; značenje `top_streets`; interno polje `Damage.confidence_sum` |
+| 2026-12-05 | 0.3.5 | Nikola (+AI) | Vožnje implementirane; precizirane greške `POST /api/trips` (400 za tip videa, 413 i za telemetriju > 50 MB), poruke za `409`, vožnje prekinute restartom servera prelaze u `failed`, klasterovanje ne pripaja oštećenjima u statusu `fixed`. Polja nepromenjena |

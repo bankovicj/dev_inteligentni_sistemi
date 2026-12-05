@@ -94,11 +94,11 @@ Razvoj je podeljen u 6 sprintova po ~1–1,5 nedelju. ML trening (Nikola) teče 
 ### Sprint 1 – Kostur i ugovor (sve radi sa lažnim podacima)
 
 **BE**
-- [ ] `config.py`, `db.py`, `models.py` (Trip, Detection, Damage + enumi), `schemas.py`
-- [ ] `GET /api/damages`, `GET /api/damages/{id}`, `PATCH /api/damages/{id}`, `GET /api/stats`
-- [ ] `tools/seed.py`: ~40 demo oštećenja na stvarnim ulicama Niša (različite klase, ozbiljnosti i statusi)
-- [ ] `/media` static; CORS za :5173
-- [ ] `tests/test_api.py`: smoke testovi gornjih endpointa
+- [x] `config.py`, `db.py`, `models.py` (Trip, Detection, Damage + enumi), `schemas.py`
+- [x] `GET /api/damages`, `GET /api/damages/{id}`, `PATCH /api/damages/{id}`, `GET /api/stats`
+- [x] `tools/seed.py`: ~40 demo oštećenja na stvarnim ulicama Niša (različite klase, ozbiljnosti i statusi; 12 ulica iz OSM-a, 3 demo vožnje, sintetičke slike kadrova sa okvirom)
+- [x] `/media` static; CORS za :5173 (javno je samo `/media/frames/`, ne baza i ne video snimci)
+- [x] `tests/test_api.py`: smoke testovi gornjih endpointa
 
 **FE**
 - [x] `api/client.ts` + `hooks/useFetch.ts`
@@ -113,17 +113,17 @@ Razvoj je podeljen u 6 sprintova po ~1–1,5 nedelju. ML trening (Nikola) teče 
 ### Sprint 2 – Pipeline sa mock detektorom
 
 **BE**
-- [ ] `POST /api/trips` (upload u `data/uploads/{id}/`, validacija telemetrije, `BackgroundTasks`)
-- [ ] `GET /api/trips`, `GET /api/trips/{id}` (sa `route`, `progress`), `GET /api/trips/{id}/detections`
-- [ ] `services/sensors.py`: `parse_telemetry`, `interpolate_gps`, `detect_shocks` + testovi
-- [ ] `services/detector.py`: `MockDetector` + `get_detector()`
-- [ ] `services/pipeline.py`: `sample_frames` (OpenCV), `process_trip`, čuvanje kadrova sa bbox-om
-- [ ] **[ML]** `services/fusion.py`: `locate_detection` + testovi (udar u prozoru / bez udara / bez akcelerometra)
-- [ ] **[ML]** `services/clustering.py`: `haversine_m` ✔, `assign` + testovi (ista rupa iz 2 vožnje → 1 Damage; rupa i pukotina na 3 m → 2 Damage)
-- [ ] **[ML]** `services/scoring.py`: `severity`, `severity_level`, `priority` + testovi
+- [x] `POST /api/trips` (upload u `data/uploads/{id}/`, validacija telemetrije, `BackgroundTasks`)
+- [x] `GET /api/trips`, `GET /api/trips/{id}` (sa `route`, `progress`), `GET /api/trips/{id}/detections`
+- [x] `services/sensors.py`: `parse_telemetry`, `interpolate_gps`, `detect_shocks` + testovi
+- [x] `services/detector.py`: `MockDetector` + `get_detector()`
+- [x] `services/pipeline.py`: `sample_frames` (OpenCV), `process_trip`, čuvanje kadrova sa bbox-om (neuspela obrada briše svoje delimične rezultate; vožnje prekinute restartom servera dobijaju `failed`)
+- [x] **[ML]** `services/fusion.py`: `locate_detection` + testovi (udar u prozoru / bez udara / bez akcelerometra)
+- [x] **[ML]** `services/clustering.py`: `haversine_m`, `assign` + testovi (ista rupa iz 2 vožnje → 1 Damage; rupa i pukotina na 3 m → 2 Damage)
+- [x] **[ML]** `services/scoring.py`: `severity`, `severity_level`, `priority` + testovi
 - [x] `sample_data/trips/dev1/` (razvojni video + simulirana telemetrija)
-- [ ] `tools/smoke.py` (AGENTS.md §4.4, korak 4): upload iz `sample_data/trips/<ime>`, čekanje obrade, ispis rezultata i precision/recall po `ground_truth.json`
-- [ ] `tools/seed.py --reset`
+- [x] `tools/smoke.py` (AGENTS.md §4.4, korak 4): upload iz `sample_data/trips/<ime>`, čekanje obrade, ispis rezultata i precision/recall po `ground_truth.json`
+- [x] `tools/seed.py --reset` (urađeno u Sprintu 1; briše `data/` samo ako u njemu nema tuđih fajlova)
 
 **FE**
 - [x] `TripsPage`: lista vožnji + forma za upload (video, telemetrija, naziv, `video_offset_s`)
@@ -139,9 +139,9 @@ Razvoj je podeljen u 6 sprintova po ~1–1,5 nedelju. ML trening (Nikola) teče 
 Cilj: vožnje snimamo telefonom preko browser-a, sa pravim GPS-om i akcelerometrom, i od njih pravimo test skup. Detalji su u ARCHITECTURE.md §10.1 i AGENTS.md §4.5.
 
 **BE**
-- [ ] `POST /api/trips` prima i `.webm`; vreme kadra se čita iz videa (`CAP_PROP_POS_MSEC`), a test pokriva snimak promenljivog FPS-a
-- [ ] OpenCV mora da čita i snimak iz Chrome/Edge-a: `video/mp4` sa **VP9** kodekom (ne H.264); proveriti `sample_frames` na takvom fajlu
-- [ ] `tools/export_trip.py <trip_id> <folder>`: vožnja iz baze → `sample_data/trips/<ime>/`
+- [x] `POST /api/trips` prima i `.webm`; vreme kadra se čita iz videa (`CAP_PROP_POS_MSEC`), a test pokriva snimak promenljivog FPS-a (lažni capture sa nepravilnim vremenima kadrova + pravi webm/VP8 kroz ceo tok; pravi snimak sa telefona tek treba proveriti)
+- [x] OpenCV mora da čita i snimak iz Chrome/Edge-a: `video/mp4` sa **VP9** kodekom (ne H.264); proveriti `sample_frames` na takvom fajlu (test: VP9 u mp4 kroz ceo tok, uz VP8 u webm)
+- [x] `tools/export_trip.py <trip_id> <folder>`: vožnja iz baze → `sample_data/trips/<ime>/`
 - [ ] Proći ngrok uputstvo (AGENTS.md §4.5) na Windows-u i Linux-u i ispraviti ga gde ne odgovara
 - [ ] Probati postavku sa dva laptopa (AGENTS.md §4.6): BE na jačem laptopu (`--host 0.0.0.0`), FE + ngrok na drugom; prvo varijanta A (ista mreža / hotspot)
 

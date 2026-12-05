@@ -37,3 +37,39 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+
+# ---- Algorithm parameters (calibrated on demo trips; change here, not in code) ----
+
+# Detector
+IMG_SIZE = 640  # model input size
+
+# Accelerometer shocks
+SHOCK_THRESHOLD_MS2 = 3.0  # |a_dyn| above this is a shock (a_dyn = |a| minus its running median)
+SHOCK_MEDIAN_WINDOW_S = 1.0  # running median window that removes gravity and slow changes
+SHOCK_MERGE_S = 0.3  # peaks closer than this are one shock
+
+# Sensor fusion
+SHOCK_WINDOW_S = 3.0  # after a detection at t, look for a shock in [t, t + this]
+LOOKAHEAD_M = 8.0  # how far ahead of the car a damage seen in the frame is, on average
+MIN_SPEED_MPS = 1.0  # frames below this speed are skipped (car stands, same view repeats)
+
+# Clustering
+CLUSTER_RADIUS_M = 10.0  # a detection joins the nearest damage of the same group within this radius
+
+# Severity (0-100) = 100 * sum(weight * signal), signals normalized to 0-1
+SEVERITY_WEIGHTS = {"class": 0.35, "size": 0.30, "shock": 0.25, "confirm": 0.10}
+CLASS_WEIGHTS = {"pothole": 1.0, "alligator_crack": 0.7, "transverse_crack": 0.5, "longitudinal_crack": 0.4}
+SIZE_FULL_AREA_RATIO = 0.05  # bbox covering 5 % of the frame or more = maximum size signal
+SHOCK_MIN_MS2 = 3.0  # shock signal is 0 at this magnitude ...
+SHOCK_FULL_MS2 = 10.0  # ... and 1 at this one
+CONFIRM_FULL_TRIPS = 4  # seen in 1 trip = 0, in this many or more = 1
+SEVERITY_LOW_MAX = 35.0  # below: low
+SEVERITY_HIGH_MIN = 65.0  # above: high; in between: medium
+
+# Priority = severity * (0.6 + 0.4 * road weight); road type stands in for traffic volume
+ROAD_WEIGHTS = {"primary": 1.0, "secondary": 0.85, "tertiary": 0.7, "residential": 0.55, "other": 0.5, "unknown": 0.5}
+
+# API
+MAX_UPLOAD_MB = 300  # max video size
+ROUTE_MAX_POINTS = 500  # GPS points returned for a trip route
